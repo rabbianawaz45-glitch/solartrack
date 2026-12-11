@@ -1,6 +1,6 @@
 # Working together
 
-Every member must be able to explain the parts they built, so everyone commits their own work
+Every member is able to explain the parts they built, so everyone commits their own work
 from their own account.
 
 ## Branches
