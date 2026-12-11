@@ -1,0 +1,33 @@
+# ---- Secrets and local settings ----
+.env
+*.local.json
+appsettings.Local.json
+appsettings.Development.json
+
+# ---- Uploaded files (photos, signatures) ----
+backend/**/storage/*
+!backend/**/storage/.gitkeep
+
+# ---- .NET ----
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+publish/
+
+# ---- Node / Angular ----
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+.sass-cache/
+coverage/
+
+# ---- Editors and OS ----
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,1 @@
+-- SolarTrack schema (MySQL 8). To be written from section 4 of the specification.

@@ -1,0 +1,1 @@
+-- SolarTrack seed data. Job types, checklist items and demo users.
