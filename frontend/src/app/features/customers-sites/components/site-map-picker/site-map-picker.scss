@@ -1,0 +1,17 @@
+.picker-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.picker-heading span {
+  color: #526174;
+}
+
+.map {
+  height: 300px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
