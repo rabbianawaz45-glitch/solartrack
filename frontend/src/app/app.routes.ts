@@ -30,8 +30,14 @@ export const routes: Routes = [
         path: 'jobs/:id',
         loadComponent: () => import('./features/jobs/pages/job-detail-page').then((m) => m.JobDetailPage)
       },
-      { path: 'day-view', loadComponent: () => import('./shared/shell/placeholder').then((m) => m.Placeholder), data: { title: 'Day view' } },
-      { path: 'week-view', loadComponent: () => import('./shared/shell/placeholder').then((m) => m.Placeholder), data: { title: 'Week view' } },
+      {
+        path: 'day-view',
+        loadComponent: () => import('./features/planning/pages/day-view-page').then((m) => m.DayViewPage)
+      },
+      {
+        path: 'week-view',
+        loadComponent: () => import('./features/planning/pages/week-view-page').then((m) => m.WeekViewPage)
+      },
       { path: 'map', loadComponent: () => import('./shared/shell/placeholder').then((m) => m.Placeholder), data: { title: 'Live map' } },
       {
         path: 'staff',

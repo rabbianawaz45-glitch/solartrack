@@ -1,0 +1,32 @@
+.page { max-width: 1500px; margin: 0 auto; padding: 24px; }
+.page-header, .header-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.page-header { margin-bottom: 18px; }
+h1, p { margin-top: 0; }
+.page-header p { color: #475467; }
+.date-card { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 18px; }
+.date-card input { min-height: 40px; padding: 4px 8px; border: 1px solid #98a2b3; border-radius: 6px; font: inherit; }
+.schedule { overflow-x: auto; border: 1px solid #d0d5dd; border-radius: 10px; }
+.timeline-header, .timeline-row { display: grid; grid-template-columns: 190px minmax(760px, 1fr); }
+.timeline-header { position: sticky; top: 0; background: #f9fafb; z-index: 1; }
+.row-label { padding: 14px; border-right: 1px solid #d0d5dd; }
+.row-label span { display: block; color: #667085; font-size: 12px; font-weight: 400; }
+.timeline-axis { position: relative; min-height: 48px; }
+.timeline-axis span { position: absolute; top: 15px; transform: translateX(-50%); color: #475467; font-size: 12px; }
+.timeline-row { border-top: 1px solid #eaecf0; }
+.unassigned-row { background: #fffaeb; }
+.timeline-track { position: relative; min-height: 56px; background-image: linear-gradient(to right, #eaecf0 1px, transparent 1px); background-size: 12.5% 100%; }
+.job-block { position: absolute; display: grid; align-content: start; gap: 4px; min-width: 105px; height: 48px; overflow: hidden; padding: 5px 7px; border: 1px solid #84adff; border-radius: 6px; background: #eff8ff; color: #1849a9; font-size: 12px; text-decoration: none; }
+.job-block a { color: inherit; text-decoration: none; overflow: hidden; }
+.job-block strong, .job-block span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.unassigned-row .job-block { background: #fff1cc; border-color: #fec84b; color: #7a2e0e; }
+.assign-link { font-weight: 700; text-decoration: underline !important; }
+.assigned-block { background: #f2f4f7; border-color: #d0d5dd; color: #344054; }
+.empty-row { position: absolute; left: 12px; top: 18px; color: #98a2b3; font-size: 13px; }
+.state { min-height: 180px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.state-card { padding: 20px; }
+@media (max-width: 640px) {
+  .page { padding: 16px 12px; }
+  .page-header { align-items: flex-start; flex-direction: column; }
+  .header-actions { flex-wrap: wrap; }
+  .timeline-header, .timeline-row { grid-template-columns: 130px minmax(760px, 1fr); }
+}

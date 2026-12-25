@@ -1,0 +1,33 @@
+.page { max-width: 1600px; margin: 0 auto; padding: 24px; }
+.page-header, .header-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.page-header { margin-bottom: 18px; }
+h1, p { margin-top: 0; }
+.page-header p { color: #475467; }
+.week-controls { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 18px; }
+.week-controls input { min-height: 40px; padding: 4px 8px; border: 1px solid #98a2b3; border-radius: 6px; font: inherit; }
+.week-grid { min-width: 1050px; overflow: auto; border: 1px solid #d0d5dd; border-radius: 10px; }
+.grid-header, .grid-row { display: grid; grid-template-columns: 180px repeat(7, minmax(124px, 1fr)); }
+.grid-header { position: sticky; top: 0; z-index: 1; background: #f9fafb; }
+.technician-cell, .day-cell { padding: 10px; border-right: 1px solid #eaecf0; border-bottom: 1px solid #eaecf0; }
+.technician-cell { position: sticky; left: 0; z-index: 1; background: #fff; }
+.grid-header .technician-cell { z-index: 2; background: #f9fafb; }
+.day-cell { min-height: 72px; }
+.grid-header .day-cell { min-height: auto; text-align: center; }
+.unassigned-row { background: #fffaeb; }
+.unassigned-row .technician-cell { background: #fffaeb; }
+.job-card { display: grid; gap: 4px; padding: 7px; margin-bottom: 6px; border: 1px solid #d0d5dd; border-radius: 6px; background: #f2f4f7; color: #344054; font-size: 12px; text-decoration: none; }
+.job-card strong, .job-card span { overflow: hidden; text-overflow: ellipsis; }
+.job-card span { white-space: nowrap; }
+.unassigned-card { border-color: #fec84b; background: #fff1cc; color: #7a2e0e; }
+.job-card a { color: inherit; }
+.assign-link { font-weight: 700; }
+.empty-cell { color: #98a2b3; }
+.technician-cell span { display: block; color: #667085; font-size: 12px; font-weight: 400; }
+.state { min-height: 180px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.state-card { padding: 20px; }
+@media (max-width: 640px) {
+  .page { padding: 16px 12px; }
+  .page-header { align-items: flex-start; flex-direction: column; }
+  .header-actions { flex-wrap: wrap; }
+  .week-controls { flex-wrap: wrap; }
+}
