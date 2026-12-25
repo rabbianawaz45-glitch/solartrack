@@ -41,14 +41,27 @@ The full design is in `docs/spec/` (SolarTrack Specification Document).
 1. Requirements: .NET SDK, Node.js LTS, Angular CLI, MySQL 8, Git
 2. Database: _(steps to be added)_
 3. Backend: _(steps to be added)_
-4. Frontend: _(steps to be added)_
+4. Frontend:
+
+   ```powershell
+   cd frontend
+   npm install
+   npm start
+   ```
+
+   Open `http://localhost:4200`. The frontend expects the API at `http://localhost:5080`;
+   change `frontend/src/environments/environment.ts` if the API runs elsewhere.
 5. Demo accounts: _(to be added with the seed data)_
 
 ## Changes from the specification
 
 > If the finished build departs from the specification, each change and its reason is recorded here.
 
-_None yet._
+- The backend bans creating or changing a job to a past job date. This is a backend rule
+  recorded under "Changes from the specification" because the specification did not state
+  the restriction.
+- A site that has job history cannot be reassigned to another customer. The backend returns:
+  "This site has job history, so it cannot move to another customer".
 
 ## Team workflow
 

@@ -1,11 +1,27 @@
-# Frontend (Angular)
+# SolarTrack Frontend
 
-One Angular app, organised by feature:
+## Development
 
+Requirements:
+
+- Node.js 24.15 or a compatible supported Node.js version
+- npm
+- Angular CLI 20
+
+```powershell
+cd frontend
+npm install
+npm start
 ```
-src/app/
-  core/      auth, HTTP interceptor, guards
-  shared/    shared UI (Angular Material), components used on both sides
-  office/    screens O1 to O9 (planner and administrator)
-  field/     screens F1 to F5 (phone layout for technicians)
+
+Open `http://localhost:4200`. The default API base URL is `http://localhost:5080`.
+
+Configure local API access in `src/environments/environment.ts`. Production builds use
+`src/environments/environment.production.ts`.
+
+## Build
+
+```powershell
+cd frontend
+npm run build
 ```
