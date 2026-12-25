@@ -1,0 +1,39 @@
+.page { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin: 12px 0 20px; }
+h1, h2, h3, p { margin-top: 0; }
+.page-header p { color: #475467; }
+.detail-card { padding: 22px; margin-bottom: 16px; }
+dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
+dt { color: #667085; font-size: 13px; }
+dd { margin: 3px 0 0; font-weight: 600; }
+.description, .report-notes { white-space: pre-wrap; }
+.status-badge { border-radius: 999px; padding: 5px 12px; text-transform: capitalize; font-weight: 600; }
+.created { background: #eaecf0; color: #344054; }
+.assigned { background: #d1e9ff; color: #1849a9; }
+.started { background: #fef0c7; color: #93370d; }
+.completed { background: #d1fadf; color: #05603a; }
+.failed { background: #fee4e2; color: #912018; }
+.timeline { padding-left: 24px; }
+.timeline li { display: grid; gap: 5px; padding: 0 0 18px 4px; }
+.timeline li span { color: #475467; }
+.warning { color: #b42318; }
+.failure-form { margin-top: 16px; max-width: 650px; }
+.failure-form mat-form-field { width: 100%; }
+.actions { display: flex; justify-content: flex-end; gap: 10px; }
+.checklist { padding-left: 0; list-style: none; }
+.checklist li { margin: 7px 0; }
+.checklist span { color: #667085; font-size: 13px; }
+.photos { display: flex; flex-wrap: wrap; gap: 12px; }
+figure { width: min(220px, 45%); margin: 0; }
+figure img { width: 100%; max-height: 180px; object-fit: cover; border-radius: 8px; }
+figcaption { margin-top: 5px; color: #475467; }
+.signature { max-width: 360px; max-height: 180px; border: 1px solid #d0d5dd; }
+code { overflow-wrap: anywhere; }
+.state { min-height: 180px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.state-card { padding: 20px; }
+@media (max-width: 640px) {
+  .page { padding: 16px 12px; }
+  .page-header { flex-direction: column; }
+  dl { grid-template-columns: 1fr; }
+  .detail-card { padding: 16px; }
+}

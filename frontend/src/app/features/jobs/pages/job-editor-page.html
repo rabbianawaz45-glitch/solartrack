@@ -1,0 +1,141 @@
+<main class="page">
+  <a mat-button routerLink="/office/jobs">← Jobs</a>
+  <header><h1>{{ isEdit() ? 'Edit job' : 'New job' }}</h1></header>
+
+  @if (loading()) {
+    <div class="state"><mat-spinner diameter="36"></mat-spinner><span>Loading job form…</span></div>
+  } @else if (loadError()) {
+    <mat-card class="state-card"><p role="alert">{{ loadError() }}</p><button mat-stroked-button type="button" (click)="reload()">Retry</button></mat-card>
+  } @else {
+    @if (error()) {
+      <mat-card class="error-card" role="alert">
+        <p>{{ error() }}</p>
+        @if (latestConflict()) {
+          <p>Current version: {{ latestConflict()?.version }} · {{ latestConflict()?.status }} · {{ latestConflict()?.jobDate }}</p>
+          <button mat-stroked-button type="button" (click)="reload()">Reload current job</button>
+        }
+      </mat-card>
+    }
+
+    <mat-card class="editor-card">
+      @if (isEdit()) {
+        <p class="fixed-site"><strong>Site (cannot be changed):</strong> {{ currentJob()?.siteAddress }} — {{ currentJob()?.customerName }}</p>
+      }
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <mat-form-field appearance="outline">
+          <mat-label>Title</mat-label><input matInput formControlName="title" maxlength="150" />
+          @if (form.controls.title.touched && form.controls.title.invalid) { <mat-error>Enter a title of at most 150 characters.</mat-error> }
+          @if (form.controls.title.hasError('server')) { <mat-error>{{ form.controls.title.getError('server') }}</mat-error> }
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="wide">
+          <mat-label>Description</mat-label><textarea matInput rows="3" formControlName="description" maxlength="5000"></textarea>
+          @if (form.controls.description.hasError('maxlength')) { <mat-error>Description cannot exceed 5,000 characters.</mat-error> }
+          @if (form.controls.description.hasError('server')) { <mat-error>{{ form.controls.description.getError('server') }}</mat-error> }
+        </mat-form-field>
+
+        @if (!isEdit()) {
+          @if (sitesForCustomer(selectedCustomerId() ?? 0).length === 0) {
+            <p class="wide" role="alert">Add a site before creating a job. <a routerLink="/office/customers-sites">Manage customers and sites</a></p>
+          }
+          <mat-form-field appearance="outline">
+            <mat-label>Customer</mat-label>
+            <mat-select [value]="selectedCustomerId()" (selectionChange)="selectCustomer($event.value)">
+              @for (customer of customers(); track customer.id) {
+                <mat-option [value]="customer.id">{{ customer.name }}</mat-option>
+              }
+            </mat-select>
+            @if (form.controls.priority.hasError('server')) { <mat-error>{{ form.controls.priority.getError('server') }}</mat-error> }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Site</mat-label>
+            <mat-select formControlName="siteId">
+              @for (site of sitesForCustomer(selectedCustomerId() ?? 0); track site.id) {
+                <mat-option [value]="site.id">{{ site.address }} — {{ site.customerName || customerName(site.customerId) }}</mat-option>
+              }
+            </mat-select>
+            @if (form.controls.siteId.touched && form.controls.siteId.invalid) { <mat-error>Choose a site.</mat-error> }
+            @if (form.controls.siteId.hasError('server')) { <mat-error>{{ form.controls.siteId.getError('server') }}</mat-error> }
+          </mat-form-field>
+        }
+
+        <mat-form-field appearance="outline">
+          <mat-label>Job type</mat-label>
+          <mat-select formControlName="jobTypeId">
+            @for (type of jobTypes(); track type.id) {
+              <mat-option [value]="type.id">{{ type.name }}</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.jobTypeId.touched && form.controls.jobTypeId.invalid) { <mat-error>Choose a job type.</mat-error> }
+          @if (form.controls.jobTypeId.hasError('server')) { <mat-error>{{ form.controls.jobTypeId.getError('server') }}</mat-error> }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Priority</mat-label>
+          <mat-select formControlName="priority">
+            @for (priority of priorities; track priority) {
+              <mat-option [value]="priority">{{ priority }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Job date</mat-label>
+          <input matInput type="date" formControlName="jobDate" [min]="form.controls.jobDate.value < today ? null : today" />
+          @if (form.controls.jobDate.touched && form.controls.jobDate.invalid) { <mat-error>Choose a job date.</mat-error> }
+          @if (form.controls.jobDate.hasError('server')) { <mat-error>{{ form.controls.jobDate.getError('server') }}</mat-error> }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Window start</mat-label><input matInput type="time" formControlName="windowStart" />
+          @if (form.controls.windowStart.touched && form.controls.windowStart.invalid) { <mat-error>Choose a start time.</mat-error> }
+          @if (form.controls.windowStart.hasError('server')) { <mat-error>{{ form.controls.windowStart.getError('server') }}</mat-error> }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Window end</mat-label><input matInput type="time" formControlName="windowEnd" />
+          @if (form.controls.windowEnd.touched && form.controls.windowEnd.invalid) { <mat-error>Choose an end time.</mat-error> }
+          @if (form.controls.windowEnd.hasError('server')) { <mat-error>{{ form.controls.windowEnd.getError('server') }}</mat-error> }
+        </mat-form-field>
+
+        @if (!isEdit()) {
+          <mat-form-field appearance="outline">
+            <mat-label>Assign technician (optional)</mat-label>
+            <mat-select formControlName="assignedTo">
+              <mat-option [value]="0">Leave unassigned</mat-option>
+              @for (technician of technicians(); track technician.id) {
+                <mat-option [value]="technician.id">{{ technician.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+
+        @if (dateError()) { <p class="error" role="alert">{{ dateError() }}</p> }
+        <div class="actions">
+          <a mat-stroked-button routerLink="/office/jobs">Cancel</a>
+          <button mat-flat-button color="primary" type="submit" [disabled]="saving()">{{ isEdit() ? 'Save changes' : 'Create job' }}</button>
+        </div>
+      </form>
+    </mat-card>
+
+    @if (currentJob() && (currentJob()?.status === 'created' || currentJob()?.status === 'assigned')) {
+      <mat-card class="editor-card">
+        <h2>{{ currentJob()?.status === 'created' ? 'Assign job' : 'Reassign job' }}</h2>
+        <form [formGroup]="assignmentForm" (ngSubmit)="assign()">
+          <mat-form-field appearance="outline">
+            <mat-label>Technician</mat-label>
+            <mat-select formControlName="technicianId">
+              @for (technician of technicians(); track technician.id) {
+                <mat-option [value]="technician.id">{{ technician.name }}</mat-option>
+              }
+            </mat-select>
+            @if (assignmentForm.controls.technicianId.touched && assignmentForm.controls.technicianId.invalid) { <mat-error>Choose a technician.</mat-error> }
+            @if (assignmentForm.controls.technicianId.hasError('server')) { <mat-error>{{ assignmentForm.controls.technicianId.getError('server') }}</mat-error> }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Job date</mat-label><input matInput type="date" formControlName="jobDate" />
+            @if (assignmentForm.controls.jobDate.touched && assignmentForm.controls.jobDate.invalid) { <mat-error>Choose a job date.</mat-error> }
+            @if (assignmentForm.controls.jobDate.hasError('server')) { <mat-error>{{ assignmentForm.controls.jobDate.getError('server') }}</mat-error> }
+          </mat-form-field>
+          @if (dateError()) { <p class="error" role="alert">{{ dateError() }}</p> }
+          <button mat-flat-button color="primary" type="submit" [disabled]="saving()">Save assignment</button>
+        </form>
+      </mat-card>
+    }
+  }
+</main>

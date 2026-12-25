@@ -14,6 +14,22 @@ export const routes: Routes = [
     canMatch: [authGuard, roleGuard(['planner', 'administrator'])],
     children: [
       { path: 'dashboard', loadComponent: () => import('./shared/shell/placeholder').then((m) => m.Placeholder), data: { title: 'Dashboard' } },
+      {
+        path: 'jobs',
+        loadComponent: () => import('./features/jobs/pages/jobs-list-page').then((m) => m.JobsListPage)
+      },
+      {
+        path: 'jobs/new',
+        loadComponent: () => import('./features/jobs/pages/job-editor-page').then((m) => m.JobEditorPage)
+      },
+      {
+        path: 'jobs/:id/edit',
+        loadComponent: () => import('./features/jobs/pages/job-editor-page').then((m) => m.JobEditorPage)
+      },
+      {
+        path: 'jobs/:id',
+        loadComponent: () => import('./features/jobs/pages/job-detail-page').then((m) => m.JobDetailPage)
+      },
       { path: 'day-view', loadComponent: () => import('./shared/shell/placeholder').then((m) => m.Placeholder), data: { title: 'Day view' } },
       { path: 'week-view', loadComponent: () => import('./shared/shell/placeholder').then((m) => m.Placeholder), data: { title: 'Week view' } },
       { path: 'map', loadComponent: () => import('./shared/shell/placeholder').then((m) => m.Placeholder), data: { title: 'Live map' } },

@@ -1,0 +1,17 @@
+.page { max-width: 920px; margin: 0 auto; padding: 24px; }
+header { margin: 8px 0 18px; }
+h1, h2, p { margin-top: 0; }
+.editor-card { padding: 22px; margin-bottom: 18px; }
+form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+mat-form-field { width: 100%; }
+.wide { grid-column: 1 / -1; }
+.fixed-site { color: #344054; }
+.actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; }
+.error-card, .state-card { padding: 18px; margin: 12px 0; }
+.error { grid-column: 1 / -1; color: #b42318; }
+.state { min-height: 180px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+@media (max-width: 640px) {
+  .page { padding: 16px 12px; }
+  form { grid-template-columns: 1fr; }
+  .wide, .actions, .error { grid-column: auto; }
+}
