@@ -1,5 +1,22 @@
 @use '@angular/material' as mat;
 
+@include mat.core();
+
+$solartrack-theme: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: mat.$azure-palette,
+    tertiary: mat.$blue-palette
+  ),
+  density: (scale: 0)
+));
+
+html {
+  @include mat.all-component-themes($solartrack-theme);
+}
+
+@import 'leaflet/dist/leaflet.css';
+
 html,
 body {
   height: 100%;

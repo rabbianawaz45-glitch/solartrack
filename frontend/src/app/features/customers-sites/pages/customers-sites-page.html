@@ -1,0 +1,147 @@
+<main class="page">
+  <header class="page-header">
+    <div>
+      <h1>Customers and sites</h1>
+      <p>Manage customer records and the locations used for job planning.</p>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button type="button" (click)="newCustomer()">New customer</button>
+      <button mat-flat-button color="primary" type="button" (click)="newSite()" [disabled]="!customers().length">New site</button>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="loading"><mat-spinner diameter="36"></mat-spinner><span>Loading records…</span></div>
+  } @else if (loadError()) {
+    <mat-card class="state-card">
+      <p role="alert">{{ loadError() }}</p>
+      <button mat-stroked-button type="button" (click)="load()">Retry</button>
+    </mat-card>
+  } @else {
+    @if (customerEditorOpen()) {
+      <mat-card class="editor">
+        <h2>{{ customerEditId() === null ? 'New customer' : 'Edit customer' }}</h2>
+        <form [formGroup]="customerForm" (ngSubmit)="saveCustomer()">
+          <mat-form-field appearance="outline">
+            <mat-label>Name</mat-label>
+            <input matInput formControlName="name" maxlength="150" />
+            @if (customerForm.controls.name.touched && customerForm.controls.name.invalid) { <mat-error>Enter the customer name (maximum 150 characters).</mat-error> }
+            @if (customerForm.controls.name.hasError('server')) { <mat-error>{{ customerForm.controls.name.getError('server') }}</mat-error> }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Phone</mat-label>
+            <input matInput formControlName="phone" maxlength="30" />
+            @if (customerForm.controls.phone.touched && customerForm.controls.phone.invalid) { <mat-error>Enter a phone number using 6–30 digits or + - ( ) and spaces.</mat-error> }
+            @if (customerForm.controls.phone.hasError('server')) { <mat-error>{{ customerForm.controls.phone.getError('server') }}</mat-error> }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" maxlength="255" />
+            @if (customerForm.controls.email.touched && customerForm.controls.email.invalid) { <mat-error>Enter a valid email address (maximum 255 characters).</mat-error> }
+            @if (customerForm.controls.email.hasError('server')) { <mat-error>{{ customerForm.controls.email.getError('server') }}</mat-error> }
+          </mat-form-field>
+          @if (formError()) { <p class="error" role="alert">{{ formError() }}</p> }
+          <div class="actions">
+            <button mat-stroked-button type="button" (click)="customerEditorOpen.set(false)">Cancel</button>
+            <button mat-flat-button color="primary" type="submit" [disabled]="saving()">Save customer</button>
+          </div>
+        </form>
+      </mat-card>
+    }
+
+    @if (siteEditorOpen()) {
+      <mat-card class="editor">
+        <h2>{{ siteEditId() === null ? 'New site' : 'Edit site' }}</h2>
+        <form [formGroup]="siteForm" (ngSubmit)="saveSite()">
+          <mat-form-field appearance="outline">
+            <mat-label>Customer</mat-label>
+            <mat-select formControlName="customerId">
+              @for (customer of customers(); track customer.id) {
+                <mat-option [value]="customer.id">{{ customer.name }}</mat-option>
+              }
+            </mat-select>
+            @if (siteForm.controls.customerId.touched && siteForm.controls.customerId.invalid) { <mat-error>Choose a customer.</mat-error> }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Address</mat-label>
+            <input matInput formControlName="address" maxlength="300" />
+            @if (siteForm.controls.address.touched && siteForm.controls.address.invalid) { <mat-error>Enter an address (maximum 300 characters).</mat-error> }
+          </mat-form-field>
+          <div class="coordinates">
+            <mat-form-field appearance="outline">
+              <mat-label>Latitude</mat-label>
+              <input matInput type="number" formControlName="latitude" min="-90" max="90" step="any" />
+              @if (siteForm.controls.latitude.touched && siteForm.controls.latitude.invalid) { <mat-error>Choose a latitude between -90 and 90.</mat-error> }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Longitude</mat-label>
+              <input matInput type="number" formControlName="longitude" min="-180" max="180" step="any" />
+              @if (siteForm.controls.longitude.touched && siteForm.controls.longitude.invalid) { <mat-error>Choose a longitude between -180 and 180.</mat-error> }
+            </mat-form-field>
+          </div>
+          <app-site-map-picker
+            [latitude]="siteForm.controls.latitude.value"
+            [longitude]="siteForm.controls.longitude.value"
+            (coordinatesSelected)="selectCoordinates($event)"
+          />
+          @if (formError()) { <p class="error" role="alert">{{ formError() }}</p> }
+          <div class="actions">
+            <button mat-stroked-button type="button" (click)="siteEditorOpen.set(false)">Cancel</button>
+            <button mat-flat-button color="primary" type="submit" [disabled]="saving()">Save site</button>
+          </div>
+        </form>
+      </mat-card>
+    }
+
+    <section class="catalog-grid">
+      <mat-card>
+        <h2>Customers</h2>
+        @if (customers().length === 0) {
+          <p>No customers yet. Add a customer to start managing sites.</p>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Sites</th><th>Actions</th></tr></thead>
+              <tbody>
+                @for (customer of customers(); track customer.id) {
+                  <tr>
+                    <td>{{ customer.name }}</td><td>{{ customer.phone }}</td><td>{{ customer.email }}</td><td>{{ customer.siteCount }}</td>
+                    <td class="actions">
+                      <button mat-button type="button" (click)="editCustomer(customer)">Edit</button>
+                      <button mat-button type="button" (click)="deleteCustomer(customer)">Delete</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </mat-card>
+
+      <mat-card>
+        <h2>Sites</h2>
+        @if (sites().length === 0) {
+          <p>No sites yet. Add a site and select its coordinates on the map.</p>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Address</th><th>Customer</th><th>Coordinates</th><th>Actions</th></tr></thead>
+              <tbody>
+                @for (site of sites(); track site.id) {
+                  <tr>
+                    <td>{{ site.address }}</td><td>{{ site.customerName || customerName(site.customerId) }}</td>
+                    <td>{{ site.latitude }}, {{ site.longitude }}</td>
+                    <td class="actions">
+                      <button mat-button type="button" (click)="editSite(site)">Edit</button>
+                      <button mat-button type="button" (click)="deleteSite(site)">Delete</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </mat-card>
+    </section>
+  }
+</main>
