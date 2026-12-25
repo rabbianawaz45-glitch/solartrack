@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
 import { AppShell } from './shared/shell/app-shell';
-import { Placeholder } from './shared/shell/placeholder';
 
 export const routes: Routes = [
   {
@@ -20,9 +19,8 @@ export const routes: Routes = [
       { path: 'map', loadComponent: () => import('./shared/shell/placeholder').then((m) => m.Placeholder), data: { title: 'Live map' } },
       {
         path: 'staff',
-        component: Placeholder,
+        loadComponent: () => import('./features/admin/pages/staff-page').then((m) => m.StaffPage),
         canMatch: [roleGuard(['administrator'])],
-        data: { title: 'Staff' }
       },
       {
         path: 'customers-sites',
