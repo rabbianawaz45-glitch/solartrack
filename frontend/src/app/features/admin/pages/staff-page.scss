@@ -1,0 +1,23 @@
+.page { max-width: 1440px; margin: 0 auto; padding: 28px; }
+.page-header, .actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.page-header { margin-bottom: 24px; }
+h1, h2, p { margin-top: 0; }
+.page-header p { color: #526174; margin-bottom: 0; }
+mat-card { padding: 20px; }
+.editor { margin-bottom: 20px; }
+.editor form { display: grid; gap: 12px; }
+.editor mat-form-field { width: 100%; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 8px; border-bottom: 1px solid #dce3eb; text-align: left; }
+th { color: #44546a; font-weight: 600; }
+td.actions { white-space: nowrap; }
+.error { color: #b00020; }
+.blocked-jobs { border-left: 4px solid #b00020; padding: 8px 14px; background: #fff3f3; }
+.loading { min-height: 180px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.state-card { padding: 24px; }
+@media (max-width: 700px) {
+  .page { padding: 18px; }
+  .page-header { align-items: flex-start; }
+  td.actions { white-space: normal; }
+}
