@@ -1,0 +1,78 @@
+<main class="page">
+  <header class="page-header">
+    <div>
+      <h1>Jobs</h1>
+      <p>Review jobs, assign technicians, and open the status trail.</p>
+    </div>
+    <a mat-flat-button color="primary" routerLink="/office/jobs/new">New job</a>
+  </header>
+
+  <mat-card class="filter-card">
+    <label for="job-filter">Show</label>
+    <mat-select
+      id="job-filter"
+      aria-label="Filter jobs"
+      [value]="filter() ?? ''"
+      (selectionChange)="selectFilter($event.value)"
+    >
+      <mat-option value="">All jobs</mat-option>
+      @for (option of filters; track option) {
+        <mat-option [value]="option">{{ filterLabels[option] }}</mat-option>
+      }
+    </mat-select>
+  </mat-card>
+
+  @if (loading()) {
+    <div class="state"><mat-spinner diameter="36"></mat-spinner><span>Loading jobs…</span></div>
+  } @else if (loadError()) {
+    <mat-card class="state-card">
+      <p role="alert">{{ loadError() }}</p>
+      <button mat-stroked-button type="button" (click)="load()">Retry</button>
+    </mat-card>
+  } @else if (jobs().length === 0) {
+    <mat-card class="state-card">
+      <h2>No jobs found</h2>
+      <p>{{ filter() ? 'No jobs match this dashboard filter.' : 'Create a job to begin planning.' }}</p>
+      @if (!filter()) {
+        <a mat-flat-button color="primary" routerLink="/office/jobs/new">Create a job</a>
+      }
+    </mat-card>
+  } @else {
+    <section class="job-list" aria-label="Jobs">
+      @for (job of jobs(); track job.id) {
+        <mat-card class="job-card">
+          <div class="job-title">
+            <div>
+              <a class="title-link" [routerLink]="['/office/jobs', job.id]">{{ job.title }}</a>
+              <p>{{ job.customerName }} · {{ job.siteAddress }}</p>
+            </div>
+            <span class="status-badge"
+              [class.created]="job.status === 'created'"
+              [class.assigned]="job.status === 'assigned'"
+              [class.started]="job.status === 'started'"
+              [class.completed]="job.status === 'completed'"
+              [class.failed]="job.status === 'failed'">{{ job.status }}</span>
+          </div>
+          <div class="job-meta">
+            <span>{{ job.jobDate }} · {{ time(job.windowStart) }}–{{ time(job.windowEnd) }}</span>
+            <span>{{ job.jobTypeName }} · {{ job.priority }}</span>
+            <span>{{ job.assignedToName || 'Unassigned' }}</span>
+          </div>
+          @if (job.isOverdue || job.isAtRisk) {
+            <p class="job-flags">
+              @if (job.isOverdue) { <span>Overdue</span> }
+              @if (job.isAtRisk) { <span>At risk</span> }
+            </p>
+          }
+          <div class="actions">
+            <a mat-button [routerLink]="['/office/jobs', job.id]">Details</a>
+            @if (job.status === 'created' || job.status === 'assigned') {
+              <a mat-button [routerLink]="['/office/jobs', job.id, 'edit']">Edit / assign</a>
+              <button mat-button color="warn" type="button" (click)="remove(job)">Remove</button>
+            }
+          </div>
+        </mat-card>
+      }
+    </section>
+  }
+</main>

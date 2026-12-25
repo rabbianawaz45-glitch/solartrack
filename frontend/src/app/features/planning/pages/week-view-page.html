@@ -1,0 +1,73 @@
+<main class="page">
+  <header class="page-header">
+    <div>
+      <h1>Week view</h1>
+      <p>Jobs by technician for the selected week.</p>
+    </div>
+    <div class="header-actions">
+      <a mat-flat-button color="primary" routerLink="/office/jobs/new">New job</a>
+      <a mat-stroked-button routerLink="/office/day-view">Day view</a>
+    </div>
+  </header>
+
+  <mat-card class="week-controls">
+    <button mat-stroked-button type="button" aria-label="Previous week" (click)="moveWeek(-1)">Previous</button>
+    <label for="week-date">Week containing</label>
+    <input id="week-date" type="date" [value]="monday()" (change)="changeWeek($event)" />
+    <button mat-stroked-button type="button" aria-label="Next week" (click)="moveWeek(1)">Next</button>
+  </mat-card>
+
+  @if (loading()) {
+    <div class="state"><mat-spinner diameter="36"></mat-spinner><span>Loading week plan…</span></div>
+  } @else if (error()) {
+    <mat-card class="state-card">
+      <p role="alert">{{ error() }}</p>
+      <button mat-stroked-button type="button" (click)="load()">Retry</button>
+    </mat-card>
+  } @else {
+    @if (jobs().length === 0) {
+      <mat-card class="state-card"><p>No jobs are scheduled for this week.</p></mat-card>
+    }
+    <section class="week-grid" aria-label="Week schedule">
+      <div class="grid-header">
+        <strong class="technician-cell">Technician</strong>
+        @for (date of dates(); track date) {
+          <strong class="day-cell">{{ dayLabel(date) }}</strong>
+        }
+      </div>
+      <div class="grid-row unassigned-row">
+        <strong class="technician-cell">Unassigned</strong>
+        @for (date of dates(); track date) {
+          <div class="day-cell">
+            @for (job of jobsFor(date, null); track job.id) {
+              <article class="job-card unassigned-card">
+                <a [routerLink]="['/office/jobs', job.id]"><strong>{{ job.title }}</strong></a>
+                <span>{{ time(job.windowStart) }}–{{ time(job.windowEnd) }}</span>
+                <a class="assign-link" [routerLink]="['/office/jobs', job.id, 'edit']">Assign</a>
+              </article>
+            } @empty {
+              <span class="empty-cell">—</span>
+            }
+          </div>
+        }
+      </div>
+      @for (technician of technicians(); track technician.id) {
+        <div class="grid-row">
+          <strong class="technician-cell">{{ technician.name }} @if (!technician.isActive) { <span>(inactive)</span> }</strong>
+          @for (date of dates(); track date) {
+            <div class="day-cell">
+              @for (job of jobsFor(date, technician.id); track job.id) {
+                <a class="job-card" [routerLink]="['/office/jobs', job.id]">
+                  <strong>{{ job.title }}</strong>
+                  <span>{{ time(job.windowStart) }}–{{ time(job.windowEnd) }} · {{ job.status }}</span>
+                </a>
+              } @empty {
+                <span class="empty-cell">—</span>
+              }
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+</main>

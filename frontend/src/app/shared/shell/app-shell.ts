@@ -13,6 +13,7 @@ import { AuthService } from '../../core/auth/auth.service';
       @if (auth.user()?.role !== 'field_staff') {
         <nav aria-label="Office navigation">
           <a mat-button routerLink="/office/dashboard">Dashboard</a>
+          <a mat-button routerLink="/office/jobs">Jobs</a>
           <a mat-button routerLink="/office/day-view">Day view</a>
           <a mat-button routerLink="/office/week-view">Week view</a>
           <a mat-button routerLink="/office/map">Live map</a>

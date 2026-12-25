@@ -1,0 +1,74 @@
+<main class="page">
+  <header class="page-header">
+    <div>
+      <h1>Day view</h1>
+      <p>Jobs by technician and time window. Unassigned jobs stay visible at the top.</p>
+    </div>
+    <div class="header-actions">
+      <a mat-flat-button color="primary" routerLink="/office/jobs/new">New job</a>
+      <a mat-stroked-button routerLink="/office/week-view">Week view</a>
+    </div>
+  </header>
+
+  <mat-card class="date-card">
+    <label for="plan-date">Plan date</label>
+    <input id="plan-date" type="date" [value]="date()" (change)="changeDate($event)" />
+  </mat-card>
+
+  @if (loading()) {
+    <div class="state"><mat-spinner diameter="36"></mat-spinner><span>Loading day plan…</span></div>
+  } @else if (error()) {
+    <mat-card class="state-card">
+      <p role="alert">{{ error() }}</p>
+      <button mat-stroked-button type="button" (click)="load()">Retry</button>
+    </mat-card>
+  } @else {
+    @if (jobs().length === 0) {
+      <mat-card class="state-card"><p>No jobs are scheduled for {{ date() }}.</p></mat-card>
+    }
+    <section class="schedule" aria-label="Day schedule">
+      <div class="timeline-header">
+        <strong class="row-label">Technician</strong>
+        <div class="timeline-axis">
+          @for (tick of ticks(); track tick) {
+            <span [style.left.%]="((tick - range().start) / (range().end - range().start)) * 100">{{ label(tick) }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="timeline-row unassigned-row">
+        <strong class="row-label">Unassigned</strong>
+        <div class="timeline-track" [style.height.px]="rowHeight(blocksFor(null))">
+          @for (block of blocksFor(null); track block.job.id) {
+            <article class="job-block" [style.left.%]="block.left" [style.width.%]="block.width" [style.top.px]="block.lane * 54">
+              <a [routerLink]="['/office/jobs', block.job.id]">
+                <strong>{{ block.job.title }}</strong>
+                <span>{{ time(block.job.windowStart) }}–{{ time(block.job.windowEnd) }} · {{ block.job.status }}</span>
+              </a>
+              <a class="assign-link" [routerLink]="['/office/jobs', block.job.id, 'edit']">Assign</a>
+            </article>
+          } @empty {
+            <span class="empty-row">No unassigned jobs</span>
+          }
+        </div>
+      </div>
+
+      @for (technician of technicians(); track technician.id) {
+        <div class="timeline-row">
+          <strong class="row-label">{{ technician.name }} @if (!technician.isActive) { <span>(inactive)</span> }</strong>
+          <div class="timeline-track" [style.height.px]="rowHeight(blocksFor(technician.id))">
+            @for (block of blocksFor(technician.id); track block.job.id) {
+              <a class="job-block assigned-block" [routerLink]="['/office/jobs', block.job.id]"
+                [style.left.%]="block.left" [style.width.%]="block.width" [style.top.px]="block.lane * 54">
+                <strong>{{ block.job.title }}</strong>
+                <span>{{ time(block.job.windowStart) }}–{{ time(block.job.windowEnd) }} · {{ block.job.status }}</span>
+              </a>
+            } @empty {
+              <span class="empty-row">No jobs</span>
+            }
+          </div>
+        </div>
+      }
+    </section>
+  }
+</main>

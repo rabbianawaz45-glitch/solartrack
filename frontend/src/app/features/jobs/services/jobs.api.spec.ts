@@ -1,0 +1,28 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { JobsApi } from './jobs.api';
+
+describe('JobsApi', () => {
+  let api: JobsApi;
+  let httpTesting: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [JobsApi, provideHttpClient(), provideHttpClientTesting()]
+    });
+    api = TestBed.inject(JobsApi);
+    httpTesting = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpTesting.verify());
+
+  it('sends a filtered jobs request with only the filter parameter', () => {
+    api.list('overdue').subscribe();
+
+    const request = httpTesting.expectOne((req) => req.url.endsWith('/api/jobs'));
+    expect(request.request.params.keys()).toEqual(['filter']);
+    expect(request.request.params.get('filter')).toBe('overdue');
+    request.flush([]);
+  });
+});

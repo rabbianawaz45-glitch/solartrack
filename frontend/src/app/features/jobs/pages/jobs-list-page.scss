@@ -1,0 +1,28 @@
+.page { max-width: 1200px; margin: 0 auto; padding: 28px; }
+.page-header, .job-title, .job-meta, .actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.page-header { margin-bottom: 20px; }
+h1, h2, p { margin-top: 0; }
+.filter-card { display: flex; align-items: center; gap: 16px; padding: 12px 16px; margin-bottom: 16px; }
+.filter-card mat-select { max-width: 240px; }
+.state { min-height: 180px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.state-card { padding: 22px; }
+.job-list { display: grid; gap: 12px; }
+.job-card { padding: 18px; }
+.title-link { color: #155eef; font-size: 19px; font-weight: 650; text-decoration: none; }
+.job-title p { margin: 6px 0 0; color: #475467; }
+.job-meta { justify-content: flex-start; flex-wrap: wrap; margin-top: 14px; color: #344054; }
+.status-badge { border-radius: 999px; padding: 4px 10px; text-transform: capitalize; font-weight: 600; }
+.created { background: #eaecf0; color: #344054; }
+.assigned { background: #d1e9ff; color: #1849a9; }
+.started { background: #fef0c7; color: #93370d; }
+.completed { background: #d1fadf; color: #05603a; }
+.failed { background: #fee4e2; color: #912018; }
+.job-flags { display: flex; gap: 8px; margin: 12px 0 0; }
+.job-flags span { color: #b42318; font-weight: 600; }
+.actions { justify-content: flex-start; flex-wrap: wrap; margin-top: 12px; }
+@media (max-width: 640px) {
+  .page { padding: 18px 14px; }
+  .page-header { align-items: flex-start; }
+  .job-title { align-items: flex-start; }
+  .job-meta { display: grid; }
+}

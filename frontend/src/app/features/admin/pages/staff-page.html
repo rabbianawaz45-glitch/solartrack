@@ -1,0 +1,109 @@
+<main class="page">
+  <header class="page-header">
+    <div><h1>Staff</h1><p>Create and manage SolarTrack user accounts.</p></div>
+    <button mat-flat-button color="primary" type="button" (click)="newUser()">New user</button>
+  </header>
+
+  @if (loading()) {
+    <div class="loading"><mat-spinner diameter="36"></mat-spinner><span>Loading staff…</span></div>
+  } @else if (loadError()) {
+    <mat-card class="state-card"><p role="alert">{{ loadError() }}</p><button mat-stroked-button (click)="load()">Retry</button></mat-card>
+  } @else {
+    @if (blockingJobs().length) {
+      <mat-card class="blocked-jobs" role="alert">
+        <p>{{ errorMessage() }}</p>
+        <strong>Reassign or remove Assigned jobs and fail Started jobs before changing this user:</strong>
+        <ul>
+          @for (job of blockingJobs(); track job.id) {
+            <li>Job #{{ job.id }} — {{ job.title }} ({{ job.status }}, {{ job.jobDate }})</li>
+          }
+        </ul>
+      </mat-card>
+    }
+
+    @if (editorOpen()) {
+      <mat-card class="editor">
+        <h2>{{ editingId() === null ? 'Create user' : 'Edit user' }}</h2>
+        <form [formGroup]="form" (ngSubmit)="saveUser()">
+          <mat-form-field appearance="outline">
+            <mat-label>Name</mat-label><input matInput formControlName="name" maxlength="100" />
+            @if (form.controls.name.touched && form.controls.name.invalid) { <mat-error>Enter a name of at most 100 characters.</mat-error> }
+            @if (form.controls.name.hasError('server')) { <mat-error>{{ form.controls.name.getError('server') }}</mat-error> }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label><input matInput type="email" formControlName="email" maxlength="255" />
+            @if (form.controls.email.touched && form.controls.email.invalid) { <mat-error>Enter a valid email address (maximum 255 characters).</mat-error> }
+            @if (form.controls.email.hasError('server')) { <mat-error>{{ form.controls.email.getError('server') }}</mat-error> }
+          </mat-form-field>
+          @if (editingId() === null) {
+            <mat-form-field appearance="outline"><mat-label>Initial password</mat-label><input matInput type="password" formControlName="password" autocomplete="new-password" />
+              <mat-hint>At least 8 characters, including a letter and a number.</mat-hint>
+              @if (form.controls.password.touched && form.controls.password.invalid) { <mat-error>Use 8–200 characters with at least one letter and one number.</mat-error> }
+              @if (form.controls.password.hasError('server')) { <mat-error>{{ form.controls.password.getError('server') }}</mat-error> }
+            </mat-form-field>
+          }
+          <mat-form-field appearance="outline">
+            <mat-label>Role</mat-label>
+            <mat-select formControlName="role">
+              <mat-option value="planner">Planner</mat-option>
+              <mat-option value="field_staff">Field staff</mat-option>
+              <mat-option value="administrator">Administrator</mat-option>
+            </mat-select>
+          </mat-form-field>
+          @if (errorMessage()) { <p class="error" role="alert">{{ errorMessage() }}</p> }
+          <div class="actions">
+            <button mat-stroked-button type="button" (click)="editorOpen.set(false)">Cancel</button>
+            <button mat-flat-button color="primary" type="submit" [disabled]="saving()">Save user</button>
+          </div>
+        </form>
+      </mat-card>
+    }
+
+    @if (resetOpen()) {
+      <mat-card class="editor">
+        <h2>Reset password</h2>
+        <form [formGroup]="resetForm" (ngSubmit)="savePasswordReset()">
+          <mat-form-field appearance="outline">
+            <mat-label>New password</mat-label>
+            <input matInput type="password" formControlName="newPassword" autocomplete="new-password" />
+            <mat-hint>At least 8 characters, including a letter and a number.</mat-hint>
+            @if (resetForm.controls.newPassword.touched && resetForm.controls.newPassword.invalid) { <mat-error>Use 8–200 characters with at least one letter and one number.</mat-error> }
+            @if (resetForm.controls.newPassword.hasError('server')) { <mat-error>{{ resetForm.controls.newPassword.getError('server') }}</mat-error> }
+          </mat-form-field>
+          @if (errorMessage()) { <p class="error" role="alert">{{ errorMessage() }}</p> }
+          <div class="actions">
+            <button mat-stroked-button type="button" (click)="resetOpen.set(false)">Cancel</button>
+            <button mat-flat-button color="primary" type="submit" [disabled]="saving()">Reset password</button>
+          </div>
+        </form>
+      </mat-card>
+    }
+
+    <mat-card>
+      @if (staff().length === 0) {
+        <p>No staff accounts yet. Create a user to begin.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              @for (user of staff(); track user.id) {
+                <tr>
+                  <td>{{ user.name }}</td><td>{{ user.email }}</td><td>{{ user.role }}</td>
+                  <td>{{ user.isActive ? 'Active' : 'Inactive' }}</td>
+                  <td class="actions">
+                    <button mat-button type="button" (click)="editUser(user)">Edit</button>
+                    <button mat-button type="button" (click)="openPasswordReset(user)">Reset password</button>
+                    <button mat-button type="button" [disabled]="isCurrentUser(user)" (click)="setUserActive(user, !user.isActive)">
+                      {{ user.isActive ? 'Deactivate' : 'Activate' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </mat-card>
+  }
+</main>

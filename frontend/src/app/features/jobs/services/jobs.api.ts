@@ -1,0 +1,78 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { environment } from '../../../../environments/environment';
+import {
+  AssignJobRequest,
+  CreateJobRequest,
+  FailJobRequest,
+  HistoryEntryDto,
+  JobDto,
+  JobSaveResponse,
+  JobTypeDto,
+  ReportDto,
+  TechnicianDto,
+  UpdateJobRequest
+} from '../models/job.models';
+
+@Injectable({ providedIn: 'root' })
+export class JobsApi {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${environment.apiBaseUrl}/api`;
+  private readonly jobsUrl = `${this.apiUrl}/jobs`;
+
+  list(filter?: string): Observable<JobDto[]> {
+    let params = new HttpParams();
+    if (filter) params = params.set('filter', filter);
+    return this.http.get<JobDto[]>(this.jobsUrl, { params });
+  }
+
+  get(id: number): Observable<JobDto> {
+    return this.http.get<JobDto>(`${this.jobsUrl}/${id}`);
+  }
+
+  history(id: number): Observable<HistoryEntryDto[]> {
+    return this.http.get<HistoryEntryDto[]>(`${this.jobsUrl}/${id}/history`);
+  }
+
+  create(request: CreateJobRequest): Observable<JobSaveResponse> {
+    return this.http.post<JobSaveResponse>(this.jobsUrl, request);
+  }
+
+  update(id: number, request: UpdateJobRequest): Observable<JobSaveResponse> {
+    return this.http.put<JobSaveResponse>(`${this.jobsUrl}/${id}`, request);
+  }
+
+  assign(id: number, request: AssignJobRequest): Observable<JobSaveResponse> {
+    return this.http.post<JobSaveResponse>(`${this.jobsUrl}/${id}/assign`, request);
+  }
+
+  remove(id: number, version: number): Observable<void> {
+    const params = new HttpParams().set('version', version);
+    return this.http.delete<void>(`${this.jobsUrl}/${id}`, { params });
+  }
+
+  fail(id: number, request: FailJobRequest): Observable<JobDto> {
+    return this.http.post<JobDto>(`${this.jobsUrl}/${id}/fail`, request);
+  }
+
+  report(id: number): Observable<ReportDto> {
+    return this.http.get<ReportDto>(`${this.jobsUrl}/${id}/report`);
+  }
+
+  photo(id: number, photoId: number): Observable<Blob> {
+    return this.http.get(`${this.jobsUrl}/${id}/photos/${photoId}`, { responseType: 'blob' });
+  }
+
+  signature(id: number): Observable<Blob> {
+    return this.http.get(`${this.jobsUrl}/${id}/signature`, { responseType: 'blob' });
+  }
+
+  jobTypes(): Observable<JobTypeDto[]> {
+    return this.http.get<JobTypeDto[]>(`${this.apiUrl}/jobtypes`);
+  }
+
+  technicians(): Observable<TechnicianDto[]> {
+    return this.http.get<TechnicianDto[]>(`${this.apiUrl}/technicians`);
+  }
+}
