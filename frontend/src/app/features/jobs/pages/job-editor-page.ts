@@ -265,7 +265,12 @@ export class JobEditorPage implements OnInit {
 
   private saved(response: JobSaveResponse, message: string): void {
     this.saving.set(false);
-    this.snackBar.open(message, 'Close', { duration: 3000 });
+    if (response.warnings.length) {
+      // Stays open until closed, so the planner does not miss the overlap.
+      this.snackBar.open(`${message} Warning: ${response.warnings.join(' ')}`, 'Close');
+    } else {
+      this.snackBar.open(message, 'Close', { duration: 3000 });
+    }
     void this.router.navigate(['/office/jobs', response.job.id]);
   }
 
