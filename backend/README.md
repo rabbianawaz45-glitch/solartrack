@@ -20,6 +20,27 @@ Project folders: `backend/SolarTrack.Api/` (the API) and `backend/SolarTrack.Tes
 3. Run: `dotnet run` (from `backend/SolarTrack.Api/`). Swagger opens at http://localhost:5080/swagger
 4. Tests: `dotnet test` (from `backend/`).
 
+## MySQL integration tests
+
+The integration tests require MySQL 8.0.16 or newer and a connection string for a MySQL account
+allowed to create and drop databases. Set `SOLARTRACK_TEST_CONNECTION_STRING` in the test process;
+the tests ignore its configured database, create a uniquely named `solartrack_it_*` database, load
+`database/schema.sql` and `database/seed.sql` into it, and remove only that generated database when
+the test fixture finishes. The scripts' hardcoded `solartrack` database directives are rewritten for
+the disposable database before execution. The API host and uploaded test files are isolated too.
+
+From the repository root in PowerShell:
+
+```powershell
+$env:SOLARTRACK_TEST_CONNECTION_STRING = 'Server=localhost;Port=3306;User ID=root;Password=YOUR_MYSQL_PASSWORD;DateTimeKind=Utc'
+dotnet test .\backend\SolarTrack.Tests\SolarTrack.Tests.csproj --logger "console;verbosity=normal"
+Remove-Item Env:\SOLARTRACK_TEST_CONNECTION_STRING
+```
+
+Do not set the connection string to a test-specific database name: the fixture provisions its own
+database. The account needs permission to create and drop databases as well as full access to the
+database it creates.
+
 NuGet packages used (see `SolarTrack.Api/SolarTrack.Api.csproj.example`): Dapper, MySqlConnector,
 FluentValidation.DependencyInjectionExtensions, Isopoh.Cryptography.Argon2,
 Microsoft.AspNetCore.Authentication.JwtBearer, Swashbuckle.AspNetCore, SixLabors.ImageSharp.
