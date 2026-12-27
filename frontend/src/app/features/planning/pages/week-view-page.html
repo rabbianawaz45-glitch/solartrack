@@ -26,7 +26,7 @@
     </mat-card>
   } @else {
     @if (jobs().length === 0) {
-      <mat-card class="state-card"><p>No jobs are scheduled for this week.</p></mat-card>
+      <mat-card class="state-card"><p>No jobs are scheduled for this week.</p><a mat-stroked-button routerLink="/office/jobs/new">Create a job</a></mat-card>
     }
     <section class="week-grid" aria-label="Week schedule">
       <div class="grid-header">

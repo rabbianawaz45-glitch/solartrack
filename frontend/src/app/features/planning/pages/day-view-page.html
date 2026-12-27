@@ -24,7 +24,7 @@
     </mat-card>
   } @else {
     @if (jobs().length === 0) {
-      <mat-card class="state-card"><p>No jobs are scheduled for {{ date() }}.</p></mat-card>
+      <mat-card class="state-card"><p>No jobs are scheduled for {{ date() }}.</p><a mat-stroked-button routerLink="/office/jobs/new">Create a job</a></mat-card>
     }
     <section class="schedule" aria-label="Day schedule">
       <div class="timeline-header">
