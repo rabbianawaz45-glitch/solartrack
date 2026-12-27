@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -14,7 +14,8 @@ import {
   ApiErrorResponse,
   HistoryEntryDto,
   JobDto,
-  ReportDto
+  ReportDto,
+  ReportVerificationDto
 } from '../models/job.models';
 import { JobsApi } from '../services/jobs.api';
 
@@ -23,6 +24,7 @@ import { JobsApi } from '../services/jobs.api';
   standalone: true,
   imports: [
     DatePipe,
+    DecimalPipe,
     ReactiveFormsModule,
     RouterLink,
     MatButtonModule,
@@ -58,6 +60,11 @@ export class JobDetailPage implements OnInit, OnDestroy {
   });
 
   private readonly mediaObjectUrls = new Set<string>();
+  private readonly router = inject(Router);
+  readonly verification = signal<ReportVerificationDto | null>(null);
+  readonly verifying = signal(false);
+  readonly verifyError = signal<string | null>(null);
+  readonly creatingFollowUp = signal(false);
   private jobId = 0;
 
   ngOnInit(): void {
@@ -77,6 +84,8 @@ export class JobDetailPage implements OnInit, OnDestroy {
 
   load(): void {
     this.releaseMedia();
+    this.verification.set(null);
+    this.verifyError.set(null);
     this.loading.set(true);
     this.loadError.set(null);
     this.actionError.set(null);
@@ -126,6 +135,37 @@ export class JobDetailPage implements OnInit, OnDestroy {
         this.actionError.set(body?.message ?? 'Could not fail this job.');
         const reasonError = body?.fieldErrors.find((field) => field.field === 'reason');
         if (reasonError) this.failureForm.controls.reason.setErrors({ server: reasonError.message });
+      }
+    });
+  }
+
+  verifyReport(): void {
+    this.verifying.set(true);
+    this.verification.set(null);
+    this.verifyError.set(null);
+    this.api.verifyReport(this.jobId).subscribe({
+      next: (result) => {
+        this.verification.set(result);
+        this.verifying.set(false);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.verifyError.set(this.errorBody(error)?.message ?? 'Could not verify the report. Try again.');
+        this.verifying.set(false);
+      }
+    });
+  }
+
+  createFollowUp(): void {
+    this.creatingFollowUp.set(true);
+    this.actionError.set(null);
+    this.api.followUp(this.jobId).subscribe({
+      next: ({ job }) => {
+        this.snackBar.open('Follow-up job created. Set its date and technician.', 'Close', { duration: 4000 });
+        void this.router.navigate(['/office/jobs', job.id, 'edit']);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.actionError.set(this.errorBody(error)?.message ?? 'Could not create the follow-up job.');
+        this.creatingFollowUp.set(false);
       }
     });
   }

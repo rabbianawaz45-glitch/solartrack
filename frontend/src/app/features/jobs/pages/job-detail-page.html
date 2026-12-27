@@ -36,6 +36,11 @@
       @if (current.status === 'created' || current.status === 'assigned') {
         <a mat-stroked-button [routerLink]="['/office/jobs', current.id, 'edit']">Edit / assign</a>
       }
+      @if (current.status === 'failed') {
+        <button mat-stroked-button type="button" [disabled]="creatingFollowUp()" (click)="createFollowUp()">
+          Create follow-up job
+        </button>
+      }
       @if (current.status === 'started') {
         <button mat-stroked-button color="warn" type="button" (click)="failureEditorOpen.set(!failureEditorOpen())">
           Fail job
@@ -74,6 +79,12 @@
               <span>{{ entry.clientActionAt | date:'medium':'+0500' }} · {{ entry.changedByName }}</span>
               @if (entry.assignedToName) { <span>Technician: {{ entry.assignedToName }}</span> }
               @if (entry.reason) { <span>Reason: {{ entry.reason }}</span> }
+              @if (entry.arrivalDistanceM !== null) {
+                <span>Arrival: {{ entry.arrivalDistanceM | number:'1.0-0' }} m from site
+                  @if (entry.arrivalAccuracyM !== null) { (GPS accuracy {{ entry.arrivalAccuracyM | number:'1.0-0' }} m) }
+                </span>
+              }
+              @if (entry.arrivalFlagged) { <span class="warning">Warning: started away from the site.</span> }
               @if (entry.changeNote) { <span>{{ entry.changeNote }}</span> }
             </li>
           }
@@ -116,6 +127,20 @@
           @if (signatureUrl()) { <img class="signature" [src]="signatureUrl()" alt="Customer signature" /> }
           @else { <p>Loading signature…</p> }
         }
+        <button mat-stroked-button type="button" [disabled]="verifying()" (click)="verifyReport()">
+          {{ verifying() ? 'Verifying…' : 'Verify report' }}
+        </button>
+        @if (verification(); as result) {
+          @if (result.isValid) {
+            <p role="status">✔ Verified. The report has not changed since it was submitted.</p>
+          } @else {
+            <div class="warning" role="alert">
+              <p>✖ Verification failed. The report or its files were changed after submission.</p>
+              @for (problem of result.problems; track problem) { <p>{{ problem }}</p> }
+            </div>
+          }
+        }
+        @if (verifyError()) { <p class="warning" role="alert">{{ verifyError() }}</p> }
         @for (message of mediaErrors(); track message) { <p class="warning" role="alert">{{ message }}</p> }
 
       }
