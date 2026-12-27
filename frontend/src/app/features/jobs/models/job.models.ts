@@ -131,6 +131,14 @@ export interface ReportDto {
   photos: ReportPhotoDto[];
 }
 
+export interface ReportVerificationDto {
+  isValid: boolean;
+  storedHash: string;
+  computedHash: string;
+  checkedAt: string;
+  problems: string[];
+}
+
 export interface ApiErrorResponse {
   status: number;
   code: string;

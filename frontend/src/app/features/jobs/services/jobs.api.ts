@@ -11,6 +11,7 @@ import {
   JobSaveResponse,
   JobTypeDto,
   ReportDto,
+  ReportVerificationDto,
   TechnicianDto,
   UpdateJobRequest
 } from '../models/job.models';
@@ -58,6 +59,14 @@ export class JobsApi {
 
   report(id: number): Observable<ReportDto> {
     return this.http.get<ReportDto>(`${this.jobsUrl}/${id}/report`);
+  }
+
+  verifyReport(id: number): Observable<ReportVerificationDto> {
+    return this.http.get<ReportVerificationDto>(`${this.jobsUrl}/${id}/report/verify`);
+  }
+
+  followUp(id: number): Observable<JobSaveResponse> {
+    return this.http.post<JobSaveResponse>(`${this.jobsUrl}/${id}/follow-up`, {});
   }
 
   photo(id: number, photoId: number): Observable<Blob> {
