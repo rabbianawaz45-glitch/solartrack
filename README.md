@@ -66,3 +66,26 @@ The full design is in `docs/spec/` (SolarTrack Specification Document).
 ## Team workflow
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Speed test (specification section 9)
+
+Measured on 28 December 2026 on a local machine: 13th Gen Intel Core i7-1355U, 8 GB RAM, Windows, MySQL 8.4, API run with `dotnet run` (Debug build).
+
+Data: 10,000 generated jobs and 50 staff in a separate database, `solartrack_bench`.
+
+| Request | Runs | Median | Fastest | Slowest |
+|---|---:|---:|---:|---:|
+| `GET /api/dashboard` | 10 (after one warm-up) | 39 ms | 27 ms | 40 ms |
+
+Times are full HTTP request times seen by the client, not database time alone.
+
+To repeat it:
+
+1. Run `database/benchmark/setup.sql` in MySQL (it only reads the `solartrack` database).
+2. In `appsettings.Local.json`, set `Database=solartrack_bench` and start the API.
+3. Run `powershell -ExecutionPolicy Bypass -File database/benchmark/measure.ps1`.
+4. Set the database name back to `solartrack`.
+
+## Manual test: 12-month cleanup
+
+Use a local development database only. Run `database/manual-tests/cleanup-setup.sql`, restart the API, then run `database/manual-tests/cleanup-check.sql`. The expected result is written at the top of the check script.
