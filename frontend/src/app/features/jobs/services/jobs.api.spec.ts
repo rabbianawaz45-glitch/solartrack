@@ -25,4 +25,20 @@ describe('JobsApi', () => {
     expect(request.request.params.get('filter')).toBe('overdue');
     request.flush([]);
   });
+
+  it('asks the server to verify a report', () => {
+    api.verifyReport(7).subscribe();
+
+    const request = httpTesting.expectOne((req) => req.url.endsWith('/api/jobs/7/report/verify'));
+    expect(request.request.method).toBe('GET');
+    request.flush({ isValid: true, problems: [] });
+  });
+
+  it('creates a follow-up with a POST for the failed job', () => {
+    api.followUp(7).subscribe();
+
+    const request = httpTesting.expectOne((req) => req.url.endsWith('/api/jobs/7/follow-up'));
+    expect(request.request.method).toBe('POST');
+    request.flush({ job: { id: 8 }, warnings: [] });
+  });
 });
