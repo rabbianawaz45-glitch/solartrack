@@ -16,7 +16,8 @@ describe('resizePhoto', () => {
     expect([image.width, image.height]).toEqual([1600, 1200]);
     expect(result.type).toBe('image/jpeg');
     expect(result.name).toBe('roof.jpg');
-  });
+    // Large images can take several seconds when the test window is in the background.
+  }, 30_000);
 
   it('leaves a small photo unchanged', async () => {
     const original = await photo(800, 600);
