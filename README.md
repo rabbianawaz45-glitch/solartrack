@@ -35,23 +35,69 @@ The full design is in `docs/spec/` (SolarTrack Specification Document).
 
 ## Getting started
 
-> To be completed as the project is built. The final README must let a stranger set up the
-> system on a clean machine, including how to create and seed the database.
+Commands are for Windows PowerShell, run from the repository root unless stated. If PowerShell blocks `npm`, type `npm.cmd`.
 
-1. Requirements: .NET SDK, Node.js LTS, Angular CLI, MySQL 8, Git
-2. Database: _(steps to be added)_
-3. Backend: _(steps to be added)_
-4. Frontend:
+### 1. Requirements
 
-   ```powershell
-   cd frontend
-   npm install
-   npm start
-   ```
+- .NET 8 SDK (a newer SDK also works if the .NET 8 runtimes are installed)
+- Node.js 20.19 or later, or 22.12 or later
+- MySQL 8
+- Git, and Chrome for the frontend tests
 
-   Open `http://localhost:4200`. The frontend expects the API at `http://localhost:5080`;
-   change `frontend/src/environments/environment.ts` if the API runs elsewhere.
-5. Demo accounts: _(to be added with the seed data)_
+### 2. Database
+
+The path below is for MySQL 8.4; change the version folder if yours differs.
+
+```powershell
+& "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -u root -p -e "source database/schema.sql"
+& "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -u root -p -e "source database/seed.sql"
+```
+
+### 3. Backend
+
+```powershell
+Copy-Item backend/SolarTrack.Api/appsettings.Example.json backend/SolarTrack.Api/appsettings.Local.json
+```
+
+In `appsettings.Local.json`, set your MySQL password and a random JWT key of at least 32 characters. Git ignores this file.
+
+```powershell
+dotnet run --project backend/SolarTrack.Api
+```
+
+Swagger is at `http://localhost:5080/swagger`.
+
+### 4. Frontend
+
+In a second terminal:
+
+```powershell
+cd frontend
+npm ci
+npm start
+```
+
+Open `http://localhost:4200`. The frontend expects the API at `http://localhost:5080`; change `frontend/src/environments/environment.ts` if the API runs elsewhere.
+
+### 5. Demo accounts
+
+The password is the `Seed:DemoPassword` value in your settings file (`Solar@2026` in the example). It is set when the API starts in development.
+
+| Role | Email |
+|---|---|
+| Administrator | `admin@solartrack.test` |
+| Planner | `planner@solartrack.test` |
+| Technician | `techa@solartrack.test`, `techb@solartrack.test` |
+
+### 6. Automated tests
+
+```powershell
+dotnet test backend/SolarTrack.Tests
+cd frontend
+npm test -- --watch=false
+```
+
+Manual test steps are in [docs/manual-tests.md](docs/manual-tests.md).
 
 ## Changes from the specification
 
