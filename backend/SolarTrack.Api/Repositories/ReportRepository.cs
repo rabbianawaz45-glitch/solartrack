@@ -9,7 +9,7 @@ public class ReportRepository : IReportRepository
 {
     private const string ReportColumns =
         @"id, job_id, outcome, notes, signature_path, signature_hash, report_hash, submitted_at, submitted_by,
-          submitted_latitude, submitted_longitude, client_request_id";
+          submitted_latitude, submitted_longitude, CONCAT(client_request_id) AS client_request_id";
     private readonly IDbConnectionFactory _db;
 
     public ReportRepository(IDbConnectionFactory db) { _db = db; }

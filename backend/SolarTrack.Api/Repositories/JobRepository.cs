@@ -171,7 +171,7 @@ public class JobRepository : IJobRepository
         return await connection.QueryFirstOrDefaultAsync<HistoryRow>(
             @"SELECT id, job_id, old_status, new_status, changed_by, assigned_to, reason, old_job_date, new_job_date,
                      change_note, arrival_distance_m, arrival_latitude, arrival_longitude, arrival_accuracy_m,
-                     arrival_flagged, client_action_at, received_at, clock_flagged, client_request_id
+                     arrival_flagged, client_action_at, received_at, clock_flagged, CONCAT(client_request_id) AS client_request_id
               FROM job_status_history WHERE client_request_id = @Id",
             new { Id = clientRequestId });
     }
