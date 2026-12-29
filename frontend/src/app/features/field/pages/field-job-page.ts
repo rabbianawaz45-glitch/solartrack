@@ -14,6 +14,7 @@ import { pakistanToday } from '../../../shared/utils/pakistan-date';
 import { FieldLocationService } from '../services/field-location.service';
 import { JobDto } from '../../jobs/models/job.models';
 import { JobsApi } from '../../jobs/services/jobs.api';
+import { cacheJobStatus } from '../services/field-job-cache';
 
 @Component({
   selector: 'app-field-job-page',
@@ -163,7 +164,22 @@ export class FieldJobPage implements OnInit {
     try {
       await this.autoSync.submit({ jobId: this.jobId, path: `jobs/${this.jobId}/${action}`, body });
       this.saving.set(false);
-      this.load();
+      const current = this.job();
+      const user = this.auth.user();
+      if (current && user) {
+        const status = action === 'start' ? 'started' : 'failed';
+        this.job.set({ ...current, status });
+        try {
+          this.job.set(await cacheJobStatus(
+            this.cache,
+            user.id,
+            current,
+            status
+          ));
+        } catch {
+          this.actionError.set('The action was queued, but the offline job status could not be updated.');
+        }
+      }
     } catch (error) {
       this.saving.set(false);
       this.actionError.set(error instanceof Error ? error.message : 'Could not save this action on the device.');
