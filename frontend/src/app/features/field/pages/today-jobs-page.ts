@@ -1,0 +1,172 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { DatePipe } from '@angular/common';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { AuthService } from '../../../core/auth/auth.service';
+import { AutoSync } from '../../../core/offline/auto-sync';
+import { OfflineQueue } from '../../../core/offline/offline-queue';
+import { pakistanToday } from '../../../shared/utils/pakistan-date';
+import { JobDto } from '../../jobs/models/job.models';
+import { JobsApi } from '../../jobs/services/jobs.api';
+import { DutyApi, DutyState } from '../services/duty.api';
+
+@Component({
+  selector: 'app-today-jobs-page',
+  standalone: true,
+  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatProgressSpinnerModule, MatSnackBarModule],
+  template: `
+    <main class="page">
+      <header class="heading">
+        <div><h1>Today's jobs</h1><p>{{ jobs().length }} assigned job(s) for {{ today }}</p></div>
+        <p class="sync" role="status">{{ pendingCount() ? 'Waiting to sync: ' + pendingCount() : 'Synced' }}</p>
+      </header>
+
+      @if (duty(); as state) {
+        <section class="duty" aria-label="Duty status">
+          <strong [class.on-duty]="state.isOnDuty">{{ state.isOnDuty ? 'ON DUTY' : 'OFF DUTY' }}</strong>
+          @if (state.isOnDuty) {
+            <span>Since {{ state.startedAt | date:'shortTime':'+0500' }}</span>
+            <button mat-stroked-button type="button" (click)="endDuty()">End duty</button>
+          } @else {
+            <button mat-flat-button color="primary" type="button" [disabled]="dutyBusy()" (click)="startDuty()">
+              Go on duty
+            </button>
+          }
+        </section>
+      }
+
+      @if (error()) { <section class="error" role="alert">{{ error() }} <button mat-button (click)="load()">Retry</button></section> }
+      @if (loading()) {
+        <div class="state"><mat-spinner diameter="36"></mat-spinner><span>Loading today's jobs…</span></div>
+      } @else if (jobs().length === 0) {
+        <mat-card class="empty"><h2>No jobs assigned today</h2><p>Ask your planner if you expected to see a job.</p></mat-card>
+      } @else {
+        <section class="job-list" aria-label="Today's jobs">
+          @for (job of jobs(); track job.id) {
+            <mat-card class="job-card">
+              <a class="job-title" [routerLink]="['/field/jobs', job.id]">{{ job.title }}</a>
+              <span class="status" [class]="job.status">{{ job.status }}</span>
+              <p class="window">{{ time(job.windowStart) }}–{{ time(job.windowEnd) }} · {{ job.priority }} priority</p>
+              <p>{{ job.siteAddress }}</p>
+              <a mat-flat-button color="primary" [routerLink]="['/field/jobs', job.id]">
+                {{ job.status === 'assigned' ? 'Start job' : job.status === 'started' ? 'Add report & complete' : 'View job' }}
+              </a>
+            </mat-card>
+          }
+        </section>
+      }
+    </main>
+  `,
+  styles: [`
+    .page { max-width: 760px; margin: auto; padding: 20px 14px; }
+    .heading, .duty { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    h1 { margin-bottom: 4px; } p { font-size: 16px; }
+    .sync { color: #475467; }
+    .duty { background: #eef4ff; border-radius: 12px; padding: 12px; margin: 18px 0; min-height: 52px; }
+    .duty strong { border-radius: 99px; padding: 8px 12px; background: #eaecf0; }
+    .duty strong.on-duty { background: #d1fadf; color: #05603a; }
+    button, a[mat-flat-button] { min-height: 48px; }
+    .job-list { display: grid; gap: 12px; }
+    .job-card { padding: 18px; display: grid; gap: 8px; }
+    .job-title { font-size: 20px; font-weight: 650; color: #1849a9; }
+    .status { justify-self: start; border-radius: 99px; padding: 4px 10px; text-transform: capitalize; }
+    .created { background: #eaecf0; } .assigned { background: #d1e9ff; color: #1849a9; }
+    .started { background: #fef0c7; color: #93370d; } .completed { background: #d1fadf; color: #05603a; }
+    .failed { background: #fee4e2; color: #912018; }
+    .window { margin: 0; font-weight: 600; }
+    .state { min-height: 180px; display: flex; gap: 12px; align-items: center; justify-content: center; }
+    .empty { padding: 20px; } .error { color: #b42318; margin: 12px 0; }
+    @media (max-width: 560px) { .heading { align-items: flex-start; flex-direction: column; } .duty { flex-wrap: wrap; } }
+  `]
+})
+export class TodayJobsPage implements OnInit, OnDestroy {
+  private readonly api = inject(JobsApi);
+  private readonly dutyApi = inject(DutyApi);
+  private readonly autoSync = inject(AutoSync);
+  private readonly queue = inject(OfflineQueue);
+  private readonly auth = inject(AuthService);
+  private readonly snackBar = inject(MatSnackBar);
+
+  readonly today = pakistanToday();
+  readonly jobs = signal<JobDto[]>([]);
+  readonly duty = signal<DutyState | null>(null);
+  readonly loading = signal(true);
+  readonly dutyBusy = signal(false);
+  readonly error = signal('');
+  readonly pendingCount = signal(0);
+  private refreshHandle?: number;
+
+  ngOnInit(): void {
+    this.load();
+    this.refreshHandle = window.setInterval(() => {
+      void this.refreshQueue();
+      if (navigator.onLine) this.load(false);
+    }, 30_000);
+    void this.refreshQueue();
+  }
+
+  ngOnDestroy(): void {
+    if (this.refreshHandle !== undefined) window.clearInterval(this.refreshHandle);
+  }
+
+  load(showSpinner = true): void {
+    if (showSpinner) this.loading.set(true);
+    this.error.set('');
+    this.api.mine(this.today).subscribe({
+      next: (jobs) => { this.jobs.set(jobs); this.loading.set(false); },
+      error: (error: HttpErrorResponse) => {
+        this.error.set(this.message(error, "Could not load today's jobs."));
+        this.loading.set(false);
+      }
+    });
+    this.dutyApi.current().subscribe({
+      next: (duty) => this.duty.set(duty),
+      error: (error: HttpErrorResponse) => this.error.set(this.message(error, 'Could not load duty status.'))
+    });
+  }
+
+  startDuty(): void {
+    this.dutyBusy.set(true);
+    this.dutyApi.start().subscribe({
+      next: (state) => {
+        this.duty.set(state);
+        this.dutyBusy.set(false);
+        this.snackBar.open('You are on duty. Location sharing is active.', 'Close', { duration: 4000 });
+      },
+      error: (error: HttpErrorResponse) => {
+        this.error.set(this.message(error, 'Could not start duty. You need a job assigned today and a network connection.'));
+        this.dutyBusy.set(false);
+      }
+    });
+  }
+
+  endDuty(): void {
+    if (!window.confirm('End duty? Location sharing will stop immediately.')) return;
+    this.duty.set({ isOnDuty: false, sessionId: null, startedAt: null, expiresAt: null, openJobsToday: 0 });
+    void this.autoSync.submit({
+      jobId: null,
+      path: 'duty/end',
+      body: { clientActionAt: new Date().toISOString() }
+    }).catch(() => {
+      this.error.set('Could not save the end-duty request on this device.');
+    });
+    void this.refreshQueue();
+  }
+
+  time(value: string): string { return value.slice(0, 5); }
+
+  private async refreshQueue(): Promise<void> {
+    const user = this.auth.user();
+    if (!user) return;
+    await this.queue.refresh(user.id);
+    this.pendingCount.set(this.queue.items().filter((item) => item.status === 'pending').length);
+  }
+
+  private message(error: HttpErrorResponse, fallback: string): string {
+    return (error.error as { message?: string } | null)?.message ?? fallback;
+  }
+}

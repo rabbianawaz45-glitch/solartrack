@@ -31,6 +31,13 @@ export interface JobDto {
   isAtRisk: boolean;
 }
 
+export interface ChecklistItemDto {
+  id: number;
+  label: string;
+  sortOrder: number;
+  isRequired: boolean;
+}
+
 export interface JobSaveResponse {
   job: JobDto;
   warnings: string[];
