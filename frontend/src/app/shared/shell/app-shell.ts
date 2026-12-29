@@ -23,7 +23,10 @@ import { AuthService } from '../../core/auth/auth.service';
           }
         </nav>
       } @else {
-        <span class="field-title">Today’s jobs</span>
+        <nav class="field-nav" aria-label="Field navigation">
+          <a mat-button routerLink="/field/jobs">Today's jobs</a>
+          <a mat-button routerLink="/field/my-data">My location data</a>
+        </nav>
       }
       <span class="spacer"></span>
       <button mat-button type="button" (click)="logout()">Sign out</button>
@@ -35,8 +38,7 @@ import { AuthService } from '../../core/auth/auth.service';
     mat-toolbar { min-height: 64px; }
     .brand { color: inherit; text-decoration: none; font-weight: 700; margin-right: 20px; }
     nav { display: flex; align-items: center; gap: 2px; }
-    .field-title { font-size: 16px; }
-    @media (max-width: 860px) { mat-toolbar { overflow-x: auto; } nav { min-width: max-content; } }
+    @media (max-width: 860px) { mat-toolbar { overflow-x: auto; } nav { min-width: max-content; } .field-nav { min-width: max-content; } }
   `]
 })
 export class AppShell implements OnInit {

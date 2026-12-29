@@ -15,6 +15,9 @@ import { ChecklistItemDto, JobDto } from '../../jobs/models/job.models';
 import { JobsApi } from '../../jobs/services/jobs.api';
 import { PhotoPicker } from '../components/photo-picker';
 import { SignatureBox } from '../components/signature-box';
+import { FieldLocationService } from '../services/field-location.service';
+import { cacheJobStatus } from '../services/field-job-cache';
+import { pakistanToday } from '../../../shared/utils/pakistan-date';
 
 @Component({
   selector: 'app-field-report-page',
@@ -74,8 +77,8 @@ import { SignatureBox } from '../components/signature-box';
             <p class="hint">Photos and signature are optional for a failure report. This report is saved before the job is failed.</p>
           }
           @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
-          <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
-            {{ saving() ? 'Saving…' : outcome() === 'failed' ? 'Save failure report' : 'Submit report & complete' }}
+          <button mat-flat-button color="primary" type="submit" [disabled]="saving() || queued()">
+            {{ saving() ? 'Saving…' : queued() ? 'Report queued' : outcome() === 'failed' ? 'Save failure report' : 'Submit report & complete' }}
           </button>
         </form>
       }
@@ -96,6 +99,7 @@ export class FieldReportPage implements OnInit {
   private readonly autoSync = inject(AutoSync);
   private readonly cache = inject(FieldCache);
   private readonly auth = inject(AuthService);
+  private readonly location = inject(FieldLocationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
@@ -108,6 +112,7 @@ export class FieldReportPage implements OnInit {
   readonly signature = signal<Blob | null>(null);
   readonly loading = signal(true);
   readonly saving = signal(false);
+  readonly queued = signal(false);
   readonly error = signal('');
   readonly outcome = signal<'completed' | 'failed'>(this.failedOutcome ? 'failed' : 'completed');
   private jobId = 0;
@@ -180,13 +185,17 @@ export class FieldReportPage implements OnInit {
     }
 
     this.saving.set(true);
+    const submittedAt = new Date().toISOString();
+    const position = await this.location.capture();
     const body = {
       notes: this.form.controls.notes.value,
       outcome: this.outcome(),
+      SubmittedAt: submittedAt,
       checklist: JSON.stringify(this.checklist().map((item) => ({
         checklistItemId: item.id,
         isChecked: this.checked().has(item.id)
-      })))
+      }))),
+      ...(position ? { latitude: position.latitude, longitude: position.longitude } : {})
     };
     const signature = this.signature();
     const files = [
@@ -210,6 +219,17 @@ export class FieldReportPage implements OnInit {
         await this.autoSync.submit(reportRequest);
       }
       this.saving.set(false);
+      this.queued.set(true);
+      const current = this.job();
+      const user = this.auth.user();
+      if (current && user && this.outcome() === 'completed') {
+        try {
+          this.job.set(await cacheJobStatus(this.cache, user.id, current, 'completed'));
+        } catch {
+          this.error.set('The report was queued, but the offline job status could not be updated. Do not submit it again.');
+          return;
+        }
+      }
       await this.router.navigate(['/field/jobs', this.jobId]);
     } catch (error) {
       this.saving.set(false);
@@ -279,6 +299,6 @@ export class FieldReportPage implements OnInit {
   }
 
   private jobDate(): string {
-    return this.job()?.jobDate ?? new Date().toISOString().slice(0, 10);
+    return this.job()?.jobDate ?? pakistanToday();
   }
 }

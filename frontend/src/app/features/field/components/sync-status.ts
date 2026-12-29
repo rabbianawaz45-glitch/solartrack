@@ -10,6 +10,9 @@ import { OfflineQueue } from '../../../core/offline/offline-queue';
         <span>Rejected: {{ item.path }}. {{ item.reason }}</span>
         <button type="button" (click)="queue.dismiss(item)">Dismiss</button>
       </div>
+      @if (rejected().length) {
+        <p>Rejected actions will not retry automatically. Fix the issue, then submit the action again.</p>
+      }
     }`,
   styles: `
     p, div { font-size: 16px; }

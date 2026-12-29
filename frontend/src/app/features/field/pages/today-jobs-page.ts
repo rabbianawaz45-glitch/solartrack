@@ -15,16 +15,18 @@ import { pakistanToday } from '../../../shared/utils/pakistan-date';
 import { JobDto } from '../../jobs/models/job.models';
 import { JobsApi } from '../../jobs/services/jobs.api';
 import { DutyApi, DutyState } from '../services/duty.api';
+import { FieldLocationService } from '../services/field-location.service';
+import { SyncStatus } from '../components/sync-status';
 
 @Component({
   selector: 'app-today-jobs-page',
   standalone: true,
-  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatProgressSpinnerModule, MatSnackBarModule],
+  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatProgressSpinnerModule, MatSnackBarModule, SyncStatus],
   template: `
     <main class="page">
       <header class="heading">
         <div><h1>Today's jobs</h1><p>{{ jobs().length }} assigned job(s) for {{ today }}</p></div>
-        <p class="sync" role="status">{{ pendingCount() ? 'Waiting to sync: ' + pendingCount() : 'Synced' }}</p>
+        <app-sync-status />
       </header>
 
       @if (duty(); as state) {
@@ -41,6 +43,7 @@ import { DutyApi, DutyState } from '../services/duty.api';
         </section>
       }
 
+      @if (location.error()) { <p class="error" role="status">{{ location.error() }}</p> }
       @if (error()) { <section class="error" role="alert">{{ error() }} <button mat-button (click)="load()">Retry</button></section> }
       @if (loading()) {
         <div class="state"><mat-spinner diameter="36"></mat-spinner><span>Loading today's jobs…</span></div>
@@ -67,7 +70,6 @@ import { DutyApi, DutyState } from '../services/duty.api';
     .page { max-width: 760px; margin: auto; padding: 20px 14px; }
     .heading, .duty { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     h1 { margin-bottom: 4px; } p { font-size: 16px; }
-    .sync { color: #475467; }
     .duty { background: #eef4ff; border-radius: 12px; padding: 12px; margin: 18px 0; min-height: 52px; }
     .duty strong { border-radius: 99px; padding: 8px 12px; background: #eaecf0; }
     .duty strong.on-duty { background: #d1fadf; color: #05603a; }
@@ -88,6 +90,7 @@ import { DutyApi, DutyState } from '../services/duty.api';
 export class TodayJobsPage implements OnInit, OnDestroy {
   private readonly api = inject(JobsApi);
   private readonly dutyApi = inject(DutyApi);
+  readonly location = inject(FieldLocationService);
   private readonly autoSync = inject(AutoSync);
   private readonly cache = inject(FieldCache);
   private readonly queue = inject(OfflineQueue);
@@ -100,7 +103,6 @@ export class TodayJobsPage implements OnInit, OnDestroy {
   readonly loading = signal(true);
   readonly dutyBusy = signal(false);
   readonly error = signal('');
-  readonly pendingCount = signal(0);
   private refreshHandle?: number;
 
   ngOnInit(): void {
@@ -130,7 +132,11 @@ export class TodayJobsPage implements OnInit, OnDestroy {
       }
     });
     this.dutyApi.current().subscribe({
-      next: (duty) => this.duty.set(duty),
+      next: (duty) => {
+        this.duty.set(duty);
+        if (duty.isOnDuty) this.location.start();
+        else this.location.stop();
+      },
       error: (error: HttpErrorResponse) => this.error.set(this.message(error, 'Could not load duty status.'))
     });
   }
@@ -140,6 +146,7 @@ export class TodayJobsPage implements OnInit, OnDestroy {
     this.dutyApi.start().subscribe({
       next: (state) => {
         this.duty.set(state);
+        this.location.start();
         this.dutyBusy.set(false);
         this.snackBar.open('You are on duty. Location sharing is active.', 'Close', { duration: 4000 });
       },
@@ -152,6 +159,7 @@ export class TodayJobsPage implements OnInit, OnDestroy {
 
   endDuty(): void {
     if (!window.confirm('End duty? Location sharing will stop immediately.')) return;
+    this.location.stop();
     this.duty.set({ isOnDuty: false, sessionId: null, startedAt: null, expiresAt: null, openJobsToday: 0 });
     void this.autoSync.submit({
       jobId: null,
@@ -169,7 +177,6 @@ export class TodayJobsPage implements OnInit, OnDestroy {
     const user = this.auth.user();
     if (!user) return;
     await this.queue.refresh(user.id);
-    this.pendingCount.set(this.queue.items().filter((item) => item.status === 'pending').length);
   }
 
   private async loadCachedJobs(error: HttpErrorResponse): Promise<void> {
