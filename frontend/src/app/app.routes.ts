@@ -56,7 +56,14 @@ export const routes: Routes = [
     component: AppShell,
     canMatch: [authGuard, roleGuard(['field_staff'])],
     children: [
-      { path: 'jobs', loadComponent: () => import('./shared/shell/placeholder').then((m) => m.Placeholder), data: { title: 'Today’s jobs' } },
+      {
+        path: 'jobs',
+        loadComponent: () => import('./features/field/pages/today-jobs-page').then((m) => m.TodayJobsPage)
+      },
+      {
+        path: 'jobs/:id',
+        loadComponent: () => import('./features/field/pages/field-job-page').then((m) => m.FieldJobPage)
+      },
       { path: '', redirectTo: 'jobs', pathMatch: 'full' }
     ]
   },

@@ -26,6 +26,14 @@ describe('JobsApi', () => {
     request.flush([]);
   });
 
+  it('loads the signed-in technician jobs for the requested local date', () => {
+    api.mine('2026-12-30').subscribe();
+
+    const request = httpTesting.expectOne((req) => req.url.endsWith('/api/jobs/mine'));
+    expect(request.request.params.get('date')).toBe('2026-12-30');
+    request.flush([]);
+  });
+
   it('asks the server to verify a report', () => {
     api.verifyReport(7).subscribe();
 

@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   AssignJobRequest,
+  ChecklistItemDto,
   CreateJobRequest,
   FailJobRequest,
   HistoryEntryDto,
@@ -26,6 +27,12 @@ export class JobsApi {
     let params = new HttpParams();
     if (filter) params = params.set('filter', filter);
     return this.http.get<JobDto[]>(this.jobsUrl, { params });
+  }
+
+  mine(date?: string): Observable<JobDto[]> {
+    let params = new HttpParams();
+    if (date) params = params.set('date', date);
+    return this.http.get<JobDto[]>(`${this.jobsUrl}/mine`, { params });
   }
 
   get(id: number): Observable<JobDto> {
@@ -55,6 +62,10 @@ export class JobsApi {
 
   fail(id: number, request: FailJobRequest): Observable<JobDto> {
     return this.http.post<JobDto>(`${this.jobsUrl}/${id}/fail`, request);
+  }
+
+  checklist(jobTypeId: number): Observable<ChecklistItemDto[]> {
+    return this.http.get<ChecklistItemDto[]>(`${this.apiUrl}/jobtypes/${jobTypeId}/checklist`);
   }
 
   report(id: number): Observable<ReportDto> {
