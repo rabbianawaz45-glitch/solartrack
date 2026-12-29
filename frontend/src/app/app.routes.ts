@@ -13,7 +13,7 @@ export const routes: Routes = [
     component: AppShell,
     canMatch: [authGuard, roleGuard(['planner', 'administrator'])],
     children: [
-      { path: 'dashboard', loadComponent: () => import('./shared/shell/placeholder').then((m) => m.Placeholder), data: { title: 'Dashboard' } },
+      { path: 'dashboard', loadComponent: () => import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage) },
       {
         path: 'jobs',
         loadComponent: () => import('./features/jobs/pages/jobs-list-page').then((m) => m.JobsListPage)
