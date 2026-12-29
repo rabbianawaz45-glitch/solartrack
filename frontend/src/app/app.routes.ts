@@ -38,7 +38,7 @@ export const routes: Routes = [
         path: 'week-view',
         loadComponent: () => import('./features/planning/pages/week-view-page').then((m) => m.WeekViewPage)
       },
-      { path: 'map', loadComponent: () => import('./shared/shell/placeholder').then((m) => m.Placeholder), data: { title: 'Live map' } },
+      { path: 'map', loadComponent: () => import('./features/map/live-map-page').then((m) => m.LiveMapPage) },
       {
         path: 'staff',
         loadComponent: () => import('./features/admin/pages/staff-page').then((m) => m.StaffPage),
