@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -8,6 +9,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AuthService } from '../../../core/auth/auth.service';
 import { AutoSync } from '../../../core/offline/auto-sync';
+import { FieldCache } from '../../../core/offline/field-cache';
 import { OfflineQueue } from '../../../core/offline/offline-queue';
 import { pakistanToday } from '../../../shared/utils/pakistan-date';
 import { JobDto } from '../../jobs/models/job.models';
@@ -87,6 +89,7 @@ export class TodayJobsPage implements OnInit, OnDestroy {
   private readonly api = inject(JobsApi);
   private readonly dutyApi = inject(DutyApi);
   private readonly autoSync = inject(AutoSync);
+  private readonly cache = inject(FieldCache);
   private readonly queue = inject(OfflineQueue);
   private readonly auth = inject(AuthService);
   private readonly snackBar = inject(MatSnackBar);
@@ -117,10 +120,13 @@ export class TodayJobsPage implements OnInit, OnDestroy {
     if (showSpinner) this.loading.set(true);
     this.error.set('');
     this.api.mine(this.today).subscribe({
-      next: (jobs) => { this.jobs.set(jobs); this.loading.set(false); },
-      error: (error: HttpErrorResponse) => {
-        this.error.set(this.message(error, "Could not load today's jobs."));
+      next: (jobs) => {
+        this.jobs.set(jobs);
         this.loading.set(false);
+        void this.cacheJobs(jobs);
+      },
+      error: (error: HttpErrorResponse) => {
+        void this.loadCachedJobs(error);
       }
     });
     this.dutyApi.current().subscribe({
@@ -164,6 +170,41 @@ export class TodayJobsPage implements OnInit, OnDestroy {
     if (!user) return;
     await this.queue.refresh(user.id);
     this.pendingCount.set(this.queue.items().filter((item) => item.status === 'pending').length);
+  }
+
+  private async loadCachedJobs(error: HttpErrorResponse): Promise<void> {
+    const user = this.auth.user();
+    if (user && !navigator.onLine) {
+      try {
+        const jobs = await this.cache.get<JobDto[]>(`field:${user.id}:jobs:${this.today}`);
+        if (jobs) {
+          this.jobs.set(jobs);
+          this.loading.set(false);
+          return;
+        }
+      } catch {
+        this.error.set('Offline job data could not be read from this device.');
+        this.loading.set(false);
+        return;
+      }
+    }
+    this.error.set(this.message(error, "Could not load today's jobs."));
+    this.loading.set(false);
+  }
+
+  private async cacheJobs(jobs: JobDto[]): Promise<void> {
+    const user = this.auth.user();
+    if (!user) return;
+    try {
+      await this.cache.put(`field:${user.id}:jobs:${this.today}`, jobs);
+      const jobTypeIds = [...new Set(jobs.map((job) => job.jobTypeId))];
+      await Promise.all(jobTypeIds.map(async (jobTypeId) => {
+        const checklist = await firstValueFrom(this.api.checklist(jobTypeId));
+        await this.cache.put(`field:${user.id}:checklist:${jobTypeId}`, checklist);
+      }));
+    } catch {
+      this.error.set('Offline job data could not be saved on this device.');
+    }
   }
 
   private message(error: HttpErrorResponse, fallback: string): string {

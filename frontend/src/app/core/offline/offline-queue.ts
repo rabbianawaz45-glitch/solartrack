@@ -109,8 +109,15 @@ export class OfflineQueue {
 
   private async run<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRequest): Promise<T> {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const open = indexedDB.open(QUEUE_DB, 1);
-      open.onupgradeneeded = () => open.result.createObjectStore(STORE, { keyPath: 'seq', autoIncrement: true });
+      const open = indexedDB.open(QUEUE_DB, 2);
+      open.onupgradeneeded = () => {
+        if (!open.result.objectStoreNames.contains(STORE)) {
+          open.result.createObjectStore(STORE, { keyPath: 'seq', autoIncrement: true });
+        }
+        if (!open.result.objectStoreNames.contains('snapshots')) {
+          open.result.createObjectStore('snapshots', { keyPath: 'key' });
+        }
+      };
       open.onsuccess = () => resolve(open.result);
       open.onerror = () => reject(open.error);
     });

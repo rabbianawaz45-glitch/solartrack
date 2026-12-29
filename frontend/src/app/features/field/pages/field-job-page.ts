@@ -8,6 +8,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { AutoSync } from '../../../core/offline/auto-sync';
+import { AuthService } from '../../../core/auth/auth.service';
+import { FieldCache } from '../../../core/offline/field-cache';
+import { pakistanToday } from '../../../shared/utils/pakistan-date';
 import { JobDto } from '../../jobs/models/job.models';
 import { JobsApi } from '../../jobs/services/jobs.api';
 
@@ -44,6 +47,9 @@ import { JobsApi } from '../../jobs/services/jobs.api';
           }
           @if (current.status === 'started') {
             <a mat-flat-button color="primary" [routerLink]="['/field/jobs', current.id, 'report']">Add report & complete</a>
+            <a mat-button [routerLink]="['/field/jobs', current.id, 'report']" [queryParams]="{ outcome: 'failed' }">
+              Add optional failure report
+            </a>
             <button mat-stroked-button color="warn" type="button" (click)="showFailure.set(!showFailure())">Fail job</button>
             @if (showFailure()) {
               <form [formGroup]="failureForm" (ngSubmit)="fail()">
@@ -81,6 +87,8 @@ import { JobsApi } from '../../jobs/services/jobs.api';
 export class FieldJobPage implements OnInit {
   private readonly api = inject(JobsApi);
   private readonly autoSync = inject(AutoSync);
+  private readonly cache = inject(FieldCache);
+  private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
   private jobId = 0;
@@ -111,8 +119,7 @@ export class FieldJobPage implements OnInit {
     this.api.get(this.jobId).subscribe({
       next: (job) => { this.job.set(job); this.loading.set(false); },
       error: (error: HttpErrorResponse) => {
-        this.error.set(this.message(error, 'Could not load this job.'));
-        this.loading.set(false);
+        void this.loadCachedJob(error);
       }
     });
   }
@@ -148,5 +155,26 @@ export class FieldJobPage implements OnInit {
 
   private message(error: HttpErrorResponse, fallback: string): string {
     return (error.error as { message?: string } | null)?.message ?? fallback;
+  }
+
+  private async loadCachedJob(error: HttpErrorResponse): Promise<void> {
+    const user = this.auth.user();
+    if (user && !navigator.onLine) {
+      try {
+        const jobs = await this.cache.get<JobDto[]>(`field:${user.id}:jobs:${pakistanToday()}`);
+        const job = jobs?.find((item) => item.id === this.jobId);
+        if (job) {
+          this.job.set(job);
+          this.loading.set(false);
+          return;
+        }
+      } catch {
+        this.error.set('Offline job data could not be read from this device.');
+        this.loading.set(false);
+        return;
+      }
+    }
+    this.error.set(this.message(error, 'Could not load this job.'));
+    this.loading.set(false);
   }
 }
