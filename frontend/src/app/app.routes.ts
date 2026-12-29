@@ -61,6 +61,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/field/pages/today-jobs-page').then((m) => m.TodayJobsPage)
       },
       {
+        path: 'my-data',
+        loadComponent: () => import('./features/field/pages/field-my-data-page').then((m) => m.FieldMyDataPage)
+      },
+      {
         path: 'jobs/:id/report',
         loadComponent: () => import('./features/field/pages/field-report-page').then((m) => m.FieldReportPage)
       },
