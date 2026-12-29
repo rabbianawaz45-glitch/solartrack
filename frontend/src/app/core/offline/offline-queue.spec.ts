@@ -38,6 +38,13 @@ describe('OfflineQueue', () => {
     expect(queue.items()).toEqual([]);
   });
 
+  it('records the time of the tap on actions and reports', async () => {
+    await add(1, 'report');
+    await add(1, 'complete');
+    expect(queue.items()[0].body['SubmittedAt']).toBeDefined();
+    expect(queue.items()[1].body['clientActionAt']).toBeDefined();
+  });
+
   for (const status of [0, 401, 429, 500]) {
     it(`keeps everything, with the same request id, after status ${status}`, async () => {
       await add(1, 'start');
