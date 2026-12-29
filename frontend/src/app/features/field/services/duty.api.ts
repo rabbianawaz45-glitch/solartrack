@@ -11,6 +11,13 @@ export interface DutyState {
   openJobsToday: number;
 }
 
+export interface LocationPingRequest {
+  latitude: number;
+  longitude: number;
+  accuracyM: number;
+  recordedAt: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DutyApi {
   private readonly http = inject(HttpClient);
@@ -22,5 +29,9 @@ export class DutyApi {
 
   start(): Observable<DutyState> {
     return this.http.post<DutyState>(`${this.url}/start`, {});
+  }
+
+  ping(request: LocationPingRequest): Observable<void> {
+    return this.http.post<void>(`${environment.apiBaseUrl}/api/locations`, request);
   }
 }

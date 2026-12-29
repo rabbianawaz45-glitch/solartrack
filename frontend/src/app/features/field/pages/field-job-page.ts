@@ -11,6 +11,7 @@ import { AutoSync } from '../../../core/offline/auto-sync';
 import { AuthService } from '../../../core/auth/auth.service';
 import { FieldCache } from '../../../core/offline/field-cache';
 import { pakistanToday } from '../../../shared/utils/pakistan-date';
+import { FieldLocationService } from '../services/field-location.service';
 import { JobDto } from '../../jobs/models/job.models';
 import { JobsApi } from '../../jobs/services/jobs.api';
 
@@ -89,6 +90,7 @@ export class FieldJobPage implements OnInit {
   private readonly autoSync = inject(AutoSync);
   private readonly cache = inject(FieldCache);
   private readonly auth = inject(AuthService);
+  private readonly location = inject(FieldLocationService);
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
   private jobId = 0;
@@ -126,7 +128,19 @@ export class FieldJobPage implements OnInit {
 
   async start(): Promise<void> {
     if (!window.confirm('Start this job?')) return;
-    await this.enqueue('start', {});
+    if (!this.location.isOnDuty()) {
+      this.actionError.set('Go on duty before starting a job.');
+      return;
+    }
+    const clientActionAt = new Date().toISOString();
+    const position = await this.location.capture();
+    const body: Record<string, string | number> = { clientActionAt };
+    if (position) {
+      body['latitude'] = position.latitude;
+      body['longitude'] = position.longitude;
+      body['accuracyM'] = position.accuracyM;
+    }
+    await this.enqueue('start', body);
   }
 
   async fail(): Promise<void> {
@@ -140,7 +154,10 @@ export class FieldJobPage implements OnInit {
 
   time(value: string): string { return value.slice(0, 5); }
 
-  private async enqueue(action: 'start' | 'fail', body: Record<string, string>): Promise<void> {
+  private async enqueue(
+    action: 'start' | 'fail',
+    body: Record<string, string | number | boolean | null>
+  ): Promise<void> {
     this.saving.set(true);
     this.actionError.set('');
     try {

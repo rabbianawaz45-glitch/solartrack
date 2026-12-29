@@ -15,6 +15,7 @@ import { ChecklistItemDto, JobDto } from '../../jobs/models/job.models';
 import { JobsApi } from '../../jobs/services/jobs.api';
 import { PhotoPicker } from '../components/photo-picker';
 import { SignatureBox } from '../components/signature-box';
+import { FieldLocationService } from '../services/field-location.service';
 
 @Component({
   selector: 'app-field-report-page',
@@ -96,6 +97,7 @@ export class FieldReportPage implements OnInit {
   private readonly autoSync = inject(AutoSync);
   private readonly cache = inject(FieldCache);
   private readonly auth = inject(AuthService);
+  private readonly location = inject(FieldLocationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
@@ -180,13 +182,17 @@ export class FieldReportPage implements OnInit {
     }
 
     this.saving.set(true);
+    const submittedAt = new Date().toISOString();
+    const position = await this.location.capture();
     const body = {
       notes: this.form.controls.notes.value,
       outcome: this.outcome(),
+      SubmittedAt: submittedAt,
       checklist: JSON.stringify(this.checklist().map((item) => ({
         checklistItemId: item.id,
         isChecked: this.checked().has(item.id)
-      })))
+      }))),
+      ...(position ? { latitude: position.latitude, longitude: position.longitude } : {})
     };
     const signature = this.signature();
     const files = [
