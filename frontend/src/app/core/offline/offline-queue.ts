@@ -34,9 +34,13 @@ export class OfflineQueue {
 
   async add(request: QueueRequest): Promise<void> {
     // The id is stored with the item, so every retry sends the same one. Ending duty needs none.
-    const body = request.path === 'duty/end'
-      ? request.body
-      : { ...request.body, clientRequestId: crypto.randomUUID() };
+    const body = request.path === 'duty/end' ? request.body : {
+      // The phone's time of the tap, so work synced later keeps its real time (spec 9).
+      ...(/\/(start|complete|fail)$/.test(request.path) ? { clientActionAt: new Date().toISOString() } : {}),
+      ...(request.path.endsWith('/report') ? { SubmittedAt: new Date().toISOString() } : {}),
+      ...request.body,
+      clientRequestId: crypto.randomUUID()
+    };
     await this.run('readwrite', (store) => store.add({ ...request, body, status: 'pending' }));
     await this.refresh(request.ownerId);
   }
