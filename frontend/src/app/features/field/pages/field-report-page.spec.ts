@@ -6,6 +6,7 @@ import { AutoSync } from '../../../core/offline/auto-sync';
 import { JobDto } from '../../jobs/models/job.models';
 import { JobsApi } from '../../jobs/services/jobs.api';
 import { FieldReportPage } from './field-report-page';
+import { FieldLocationService } from '../services/field-location.service';
 
 describe('FieldReportPage', () => {
   const job = {
@@ -32,6 +33,7 @@ describe('FieldReportPage', () => {
         { provide: JobsApi, useValue: jobs },
         { provide: AutoSync, useValue: sync },
         { provide: AuthService, useValue: { user: () => ({ id: 9 }) } },
+        { provide: FieldLocationService, useValue: { capture: () => Promise.resolve(null) } },
         provideRouter([]),
         {
           provide: ActivatedRoute,
