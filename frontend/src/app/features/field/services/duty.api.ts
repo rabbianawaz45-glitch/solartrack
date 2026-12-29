@@ -18,6 +18,30 @@ export interface LocationPingRequest {
   recordedAt: string;
 }
 
+export interface PingRecord {
+  latitude: number;
+  longitude: number;
+  accuracyM: number;
+  recordedAt: string;
+  receivedAt: string;
+}
+
+export interface StoredPosition {
+  kind: 'start' | 'report';
+  jobId: number;
+  jobTitle: string;
+  occurredAt: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface MyData {
+  latestPing: PingRecord | null;
+  storedPositions: StoredPosition[];
+  officeSees: string;
+  keptFor: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DutyApi {
   private readonly http = inject(HttpClient);
@@ -29,6 +53,10 @@ export class DutyApi {
 
   start(): Observable<DutyState> {
     return this.http.post<DutyState>(`${this.url}/start`, {});
+  }
+
+  myData(): Observable<MyData> {
+    return this.http.get<MyData>(`${this.url}/my-data`);
   }
 
   ping(request: LocationPingRequest): Observable<void> {
