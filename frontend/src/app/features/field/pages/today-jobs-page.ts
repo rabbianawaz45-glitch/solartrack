@@ -16,16 +16,17 @@ import { JobDto } from '../../jobs/models/job.models';
 import { JobsApi } from '../../jobs/services/jobs.api';
 import { DutyApi, DutyState } from '../services/duty.api';
 import { FieldLocationService } from '../services/field-location.service';
+import { SyncStatus } from '../components/sync-status';
 
 @Component({
   selector: 'app-today-jobs-page',
   standalone: true,
-  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatProgressSpinnerModule, MatSnackBarModule],
+  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatProgressSpinnerModule, MatSnackBarModule, SyncStatus],
   template: `
     <main class="page">
       <header class="heading">
         <div><h1>Today's jobs</h1><p>{{ jobs().length }} assigned job(s) for {{ today }}</p></div>
-        <p class="sync" role="status">{{ pendingCount() ? 'Waiting to sync: ' + pendingCount() : 'Synced' }}</p>
+        <app-sync-status />
       </header>
 
       @if (duty(); as state) {
@@ -69,7 +70,6 @@ import { FieldLocationService } from '../services/field-location.service';
     .page { max-width: 760px; margin: auto; padding: 20px 14px; }
     .heading, .duty { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     h1 { margin-bottom: 4px; } p { font-size: 16px; }
-    .sync { color: #475467; }
     .duty { background: #eef4ff; border-radius: 12px; padding: 12px; margin: 18px 0; min-height: 52px; }
     .duty strong { border-radius: 99px; padding: 8px 12px; background: #eaecf0; }
     .duty strong.on-duty { background: #d1fadf; color: #05603a; }
@@ -103,7 +103,6 @@ export class TodayJobsPage implements OnInit, OnDestroy {
   readonly loading = signal(true);
   readonly dutyBusy = signal(false);
   readonly error = signal('');
-  readonly pendingCount = signal(0);
   private refreshHandle?: number;
 
   ngOnInit(): void {
@@ -178,7 +177,6 @@ export class TodayJobsPage implements OnInit, OnDestroy {
     const user = this.auth.user();
     if (!user) return;
     await this.queue.refresh(user.id);
-    this.pendingCount.set(this.queue.items().filter((item) => item.status === 'pending').length);
   }
 
   private async loadCachedJobs(error: HttpErrorResponse): Promise<void> {

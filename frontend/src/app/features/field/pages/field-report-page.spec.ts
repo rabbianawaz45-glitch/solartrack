@@ -3,6 +3,7 @@ import { ActivatedRoute, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { AutoSync } from '../../../core/offline/auto-sync';
+import { FieldCache } from '../../../core/offline/field-cache';
 import { JobDto } from '../../jobs/models/job.models';
 import { JobsApi } from '../../jobs/services/jobs.api';
 import { FieldReportPage } from './field-report-page';
@@ -15,6 +16,7 @@ describe('FieldReportPage', () => {
     jobTypeId: 3
   } as JobDto;
   let jobs: jasmine.SpyObj<JobsApi>;
+  let cache: jasmine.SpyObj<FieldCache>;
   let sync: jasmine.SpyObj<AutoSync>;
   let outcome: string | null;
 
@@ -25,12 +27,16 @@ describe('FieldReportPage', () => {
     jobs.checklist.and.returnValue(of([
       { id: 1, label: 'Panels checked', sortOrder: 1, isRequired: true }
     ]));
+    cache = jasmine.createSpyObj<FieldCache>('FieldCache', ['get', 'put']);
+    cache.get.and.resolveTo([job]);
+    cache.put.and.resolveTo();
     sync = jasmine.createSpyObj<AutoSync>('AutoSync', ['submit', 'submitSequence']);
     sync.submit.and.resolveTo();
     sync.submitSequence.and.resolveTo();
     TestBed.configureTestingModule({
       providers: [
         { provide: JobsApi, useValue: jobs },
+        { provide: FieldCache, useValue: cache },
         { provide: AutoSync, useValue: sync },
         { provide: AuthService, useValue: { user: () => ({ id: 9 }) } },
         { provide: FieldLocationService, useValue: { capture: () => Promise.resolve(null) } },
@@ -59,6 +65,23 @@ describe('FieldReportPage', () => {
     expect(sync.submitSequence).not.toHaveBeenCalled();
   });
 
+  it('updates the cached job after queuing a completion report', async () => {
+    const fixture = TestBed.createComponent(FieldReportPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.componentInstance.checked.set(new Set([1]));
+    fixture.componentInstance.photos.set([new File(['photo'], 'proof.jpg', { type: 'image/jpeg' })]);
+    fixture.componentInstance.signature.set(new Blob(['signature']));
+
+    await fixture.componentInstance.submit();
+
+    expect(sync.submitSequence).toHaveBeenCalled();
+    expect(cache.put).toHaveBeenCalledWith(
+      jasmine.stringMatching(/^field:9:jobs:/),
+      [jasmine.objectContaining({ id: 12, status: 'completed' })]
+    );
+  });
+
   it('allows a failure report with notes alone and does not queue completion', async () => {
     outcome = 'failed';
     const fixture = TestBed.createComponent(FieldReportPage);
@@ -73,5 +96,6 @@ describe('FieldReportPage', () => {
       body: jasmine.objectContaining({ outcome: 'failed' })
     }));
     expect(sync.submitSequence).not.toHaveBeenCalled();
+    expect(cache.put).not.toHaveBeenCalled();
   });
 });
