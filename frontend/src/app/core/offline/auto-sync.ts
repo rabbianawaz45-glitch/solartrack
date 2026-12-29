@@ -19,9 +19,14 @@ export class AutoSync {
 
   /** Saves the action on the phone first, then tries to send it. */
   async submit(request: Omit<QueueRequest, 'ownerId'>): Promise<void> {
+    await this.submitSequence([request]);
+  }
+
+  /** Persists a related sequence before starting sync, so a report is always queued before Complete/Fail. */
+  async submitSequence(requests: Omit<QueueRequest, 'ownerId'>[]): Promise<void> {
     const user = this.auth.user();
     if (!user) throw new Error('Sign in first.');
-    await this.queue.add({ ...request, ownerId: user.id });
+    for (const request of requests) await this.queue.add({ ...request, ownerId: user.id });
     void this.sync();
   }
 
