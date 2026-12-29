@@ -40,7 +40,7 @@
         @for (date of dates(); track date) {
           <div class="day-cell">
             @for (job of jobsFor(date, null); track job.id) {
-              <article class="job-card unassigned-card">
+              <article class="job-card unassigned-card" [attr.data-status]="job.status">
                 <a [routerLink]="['/office/jobs', job.id]"><strong>{{ job.title }}</strong></a>
                 <span>{{ time(job.windowStart) }}–{{ time(job.windowEnd) }}</span>
                 <a class="assign-link" [routerLink]="['/office/jobs', job.id, 'edit']">Assign</a>
@@ -57,7 +57,7 @@
           @for (date of dates(); track date) {
             <div class="day-cell">
               @for (job of jobsFor(date, technician.id); track job.id) {
-                <a class="job-card" [routerLink]="['/office/jobs', job.id]">
+                <a class="job-card" [attr.data-status]="job.status" [routerLink]="['/office/jobs', job.id]">
                   <strong>{{ job.title }}</strong>
                   <span>{{ time(job.windowStart) }}–{{ time(job.windowEnd) }} · {{ job.status }}</span>
                 </a>
