@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "extends": { "type": "string" },
+    "compilerOptions": {
+      "type": "object",
+      "properties": {
+        "outDir": { "type": "string" },
+        "rootDir": { "type": "string" },
+        "types": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": true
+    },
+    "include": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "exclude": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "additionalProperties": true
+}

@@ -23,7 +23,7 @@ The office sees the day plan, a live map and a dashboard.
 
 ## Repository layout
 
-```
+```text
 solartrack/
   backend/    .NET Web API (controllers, services, repositories)
   frontend/   Angular app (office web app and phone field app)
@@ -84,7 +84,7 @@ Open `http://localhost:4200`. The frontend expects the API at `http://localhost:
 The password is the `Seed:DemoPassword` value in your settings file (`Solar@2026` in the example). It is set when the API starts in development.
 
 | Role | Email |
-|---|---|
+| --- | --- |
 | Administrator | `admin@solartrack.test` |
 | Planner | `planner@solartrack.test` |
 | Technician | `techa@solartrack.test`, `techb@solartrack.test` |
@@ -119,9 +119,9 @@ Measured on 28 December 2026 on a local machine: 13th Gen Intel Core i7-1355U, 8
 
 Data: 10,000 generated jobs and 50 staff in a separate database, `solartrack_bench`.
 
-| Request | Runs | Median | Fastest | Slowest |
-|---|---:|---:|---:|---:|
-| `GET /api/dashboard` | 10 (after one warm-up) | 39 ms | 27 ms | 40 ms |
+| Request              | Runs                   | Median | Fastest | Slowest |
+| -------------------- | ---------------------: | -----: | ------: | ------: |
+| `GET /api/dashboard` | 10 (after one warm-up) | 39 ms  | 27 ms   | 40 ms   |
 
 Times are full HTTP request times seen by the client, not database time alone.
 
