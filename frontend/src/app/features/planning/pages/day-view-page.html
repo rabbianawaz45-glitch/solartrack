@@ -40,7 +40,7 @@
         <strong class="row-label">Unassigned</strong>
         <div class="timeline-track" [style.height.px]="rowHeight(blocksFor(null))">
           @for (block of blocksFor(null); track block.job.id) {
-            <article class="job-block" [style.left.%]="block.left" [style.width.%]="block.width" [style.top.px]="block.lane * 54">
+            <article class="job-block" [attr.data-status]="block.job.status" [style.left.%]="block.left" [style.width.%]="block.width" [style.top.px]="block.lane * 54">
               <a [routerLink]="['/office/jobs', block.job.id]">
                 <strong>{{ block.job.title }}</strong>
                 <span>{{ time(block.job.windowStart) }}–{{ time(block.job.windowEnd) }} · {{ block.job.status }}</span>
@@ -58,7 +58,7 @@
           <strong class="row-label">{{ technician.name }} @if (!technician.isActive) { <span>(inactive)</span> }</strong>
           <div class="timeline-track" [style.height.px]="rowHeight(blocksFor(technician.id))">
             @for (block of blocksFor(technician.id); track block.job.id) {
-              <a class="job-block assigned-block" [routerLink]="['/office/jobs', block.job.id]"
+              <a class="job-block assigned-block" [attr.data-status]="block.job.status" [routerLink]="['/office/jobs', block.job.id]"
                 [style.left.%]="block.left" [style.width.%]="block.width" [style.top.px]="block.lane * 54">
                 <strong>{{ block.job.title }}</strong>
                 <span>{{ time(block.job.windowStart) }}–{{ time(block.job.windowEnd) }} · {{ block.job.status }}</span>

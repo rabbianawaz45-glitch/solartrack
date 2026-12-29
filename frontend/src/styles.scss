@@ -28,3 +28,10 @@ body {
   color: #1f2937;
   background: #ffffff;
 }
+
+// Status colours on the day and week views, matching the status badges (specification 6.4).
+html body [data-status='created'][data-status] { background: #eaecf0; border-color: #344054; color: #344054; }
+html body [data-status='assigned'][data-status] { background: #d1e9ff; border-color: #1849a9; color: #1849a9; }
+html body [data-status='started'][data-status] { background: #fef0c7; border-color: #93370d; color: #93370d; }
+html body [data-status='completed'][data-status] { background: #d1fadf; border-color: #05603a; color: #05603a; }
+html body [data-status='failed'][data-status] { background: #fee4e2; border-color: #912018; color: #912018; }
