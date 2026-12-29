@@ -24,6 +24,11 @@ NuGet packages used (see `SolarTrack.Api/SolarTrack.Api.csproj.example`): Dapper
 FluentValidation.DependencyInjectionExtensions, Isopoh.Cryptography.Argon2,
 Microsoft.AspNetCore.Authentication.JwtBearer, Swashbuckle.AspNetCore, SixLabors.ImageSharp.
 
+Image uploads accept JPEG and PNG only. The current ImageSharp 3.1.7 dependency is still reported by
+NuGet vulnerability checks; ImageSharp 3.2.0 clears those advisories but requires a valid Six Labors
+license key for Release builds. Do not bypass that check: configure an authorized key or choose a
+replacement image library before upgrading.
+
 Photos and signatures are written to `backend/storage/` (outside the web root, ignored by Git).
 Settings that can be changed live in the `App` section of `appsettings.json`
 (arrival threshold, 30-day ping retention, 12-hour session limit, clock drift, upload limit, time zone offset).
