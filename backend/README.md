@@ -20,14 +20,12 @@ Project folders: `backend/SolarTrack.Api/` (the API) and `backend/SolarTrack.Tes
 3. Run: `dotnet run` (from `backend/SolarTrack.Api/`). Swagger opens at http://localhost:5080/swagger
 4. Tests: `dotnet test` (from `backend/`).
 
-NuGet packages used (see `SolarTrack.Api/SolarTrack.Api.csproj.example`): Dapper, MySqlConnector,
+NuGet packages used (see `SolarTrack.Api/SolarTrack.Api.csproj`): Dapper, MySqlConnector,
 FluentValidation.DependencyInjectionExtensions, Isopoh.Cryptography.Argon2,
-Microsoft.AspNetCore.Authentication.JwtBearer, Swashbuckle.AspNetCore, SixLabors.ImageSharp.
+Microsoft.AspNetCore.Authentication.JwtBearer, Swashbuckle.AspNetCore, SkiaSharp.
 
-Image uploads accept JPEG and PNG only. The current ImageSharp 3.1.7 dependency is still reported by
-NuGet vulnerability checks; ImageSharp 3.2.0 clears those advisories but requires a valid Six Labors
-license key for Release builds. Do not bypass that check: configure an authorized key or choose a
-replacement image library before upgrading.
+Image uploads accept JPEG and PNG only. Images are decoded and re-encoded with SkiaSharp, removing
+embedded metadata and returning a JPEG or PNG stored outside the web root.
 
 Photos and signatures are written to `backend/storage/` (outside the web root, ignored by Git).
 Settings that can be changed live in the `App` section of `appsettings.json`

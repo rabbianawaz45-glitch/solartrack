@@ -1,8 +1,5 @@
 using System.Security.Cryptography;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.Formats.Png;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 
 namespace SolarTrack.Api.Infrastructure;
 
@@ -22,7 +19,7 @@ public class ImageProcessor : IImageProcessor
     private const int MaxSide = 2560;
     private const long MaxPixels = 60_000_000;
 
-    public async Task<ProcessedImage> ProcessAsync(byte[] raw, bool asPng, int maxBytes)
+    public Task<ProcessedImage> ProcessAsync(byte[] raw, bool asPng, int maxBytes)
     {
         if (raw.Length == 0)
             throw new ApiException(400, "EMPTY_FILE", "The uploaded file is empty.");
@@ -33,50 +30,60 @@ public class ImageProcessor : IImageProcessor
 
         try
         {
-            var info = Image.Identify(raw);
-            if ((long)info.Width * info.Height > MaxPixels)
+            using var bitmap = SKBitmap.Decode(raw);
+            if (bitmap == null)
+                throw new ApiException(415, "UNSUPPORTED_MEDIA_TYPE", "The file is not a valid JPEG or PNG image.");
+            if ((long)bitmap.Width * bitmap.Height > MaxPixels)
                 throw new ApiException(413, "PAYLOAD_TOO_LARGE", "The image has too many pixels.");
 
-            using var image = Image.Load(raw);
-            image.Mutate(x => x.AutoOrient());
-            if (image.Width > MaxSide || image.Height > MaxSide)
-            {
-                image.Mutate(x => x.Resize(new ResizeOptions
-                {
-                    Mode = ResizeMode.Max,
-                    Size = new Size(MaxSide, MaxSide)
-                }));
-            }
+            using var resized = ResizeIfNeeded(bitmap);
+            using var image = SKImage.FromBitmap(resized);
+            using var encoded = image.Encode(
+                asPng ? SKEncodedImageFormat.Png : SKEncodedImageFormat.Jpeg,
+                asPng ? 100 : 85);
+            if (encoded == null)
+                throw new ApiException(415, "UNSUPPORTED_MEDIA_TYPE", "The file could not be re-encoded.");
 
-            image.Metadata.ExifProfile = null;
-            image.Metadata.IccProfile = null;
-            image.Metadata.XmpProfile = null;
-            image.Metadata.IptcProfile = null;
-
-            using var output = new MemoryStream();
-            if (asPng)
-            {
-                await image.SaveAsync(output, new PngEncoder());
-            }
-            else
-            {
-                await image.SaveAsync(output, new JpegEncoder { Quality = 85 });
-            }
-
-            var bytes = output.ToArray();
+            var bytes = encoded.ToArray();
             var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
-            return asPng
+            var result = asPng
                 ? new ProcessedImage(bytes, "image/png", ".png", hash)
                 : new ProcessedImage(bytes, "image/jpeg", ".jpg", hash);
+            return Task.FromResult(result);
         }
         catch (ApiException)
         {
             throw;
         }
-        catch (Exception ex) when (ex is UnknownImageFormatException or InvalidImageContentException or NotSupportedException)
+        catch (Exception)
         {
             throw new ApiException(415, "UNSUPPORTED_MEDIA_TYPE", "The file is not a valid JPEG or PNG image.");
         }
+    }
+
+    private static SKBitmap ResizeIfNeeded(SKBitmap bitmap)
+    {
+        if (bitmap.Width <= MaxSide && bitmap.Height <= MaxSide)
+        {
+            var copy = new SKBitmap(bitmap.Info);
+            if (!bitmap.CopyTo(copy, copy.ColorType))
+            {
+                copy.Dispose();
+                throw new InvalidOperationException("The image could not be decoded.");
+            }
+            return copy;
+        }
+
+        var scale = Math.Min((double)MaxSide / bitmap.Width, (double)MaxSide / bitmap.Height);
+        var width = Math.Max(1, (int)Math.Round(bitmap.Width * scale));
+        var height = Math.Max(1, (int)Math.Round(bitmap.Height * scale));
+        var resized = new SKBitmap(new SKImageInfo(width, height, bitmap.ColorType, bitmap.AlphaType));
+        if (!bitmap.ScalePixels(resized, new SKSamplingOptions(SKCubicResampler.Mitchell)))
+        {
+            resized.Dispose();
+            throw new InvalidOperationException("The image could not be resized.");
+        }
+        return resized;
     }
 
     private static bool LooksLikeJpeg(byte[] b) => b.Length > 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF;
