@@ -9,7 +9,7 @@ Start the API and the frontend first (see the README). Use a local development d
 | 3 | Report verification | On the same job, select **Verify report**. | "Verified" is shown. |
 | 4 | Follow-up job | On the same job, select **Create follow-up job**. | A new job opens for editing with the same site and type. |
 | 5 | Empty day view | Open the day view on a date with no jobs. | A message and a **Create a job** button are shown. |
-| 6 | Offline opening | In `frontend`, run `npm run build`, then `npx http-server@14.1.1 dist/frontend/browser -p 4300 -a 127.0.0.1`. Open the page, wait 40 seconds, set DevTools Network to Offline and refresh. | The login page still opens. |
+| 6 | Offline opening | In `frontend`, run `npm ci`, `npm run build`, then `npx http-server@14.1.1 dist/frontend/browser -p 4300 -a 127.0.0.1`. Open the page, wait 40 seconds, set DevTools Network to Offline and refresh. | The application shell and login page still open. |
 | 7 | 12-month cleanup | Run `database/manual-tests/cleanup-setup.sql`, restart the API, then run `cleanup-check.sql`. | As written at the top of the check script. |
 | 8 | Field duty and live location | Sign in as a technician with a job today, go on duty, and allow location. In a planner session, open the live map. End duty on the phone. | The map shows the technician's latest position while on duty and removes the live marker after duty ends. |
 | 9 | Offline field completion | As a technician, open today's jobs online once so jobs and checklists are cached. Go on duty, set the network offline, start a job, then submit a completion report with required checklist items, a photo, and signature. Restore the network. | Start, report, and completion sync in order; the job becomes completed and the queue clears. |

@@ -104,7 +104,7 @@ Every error looks like this, so Angular can show it on the right field:
 | No pings off duty, `NO_JOB_TODAY`, 12-hour limit | `Services/DutyService.cs`, `LocationService.cs`, `MaintenanceService.cs` |
 | 30-day ping cleanup, 12-month session cleanup, former users | `Services/MaintenanceService.cs` |
 
-## Changes from the specification (copy into the main README)
+## Changes from the specification
 
 - `GET /api/jobs/{id}` is also available to the owning technician (screen F3), and `GET /api/jobs/mine` also lists a job the
   technician started on an earlier day and never finished, so it can still be completed or failed from the phone.

@@ -87,7 +87,7 @@ The password is the `Seed:DemoPassword` value in your settings file (`Solar@2026
 | --- | --- |
 | Administrator | `admin@solartrack.test` |
 | Planner | `planner@solartrack.test` |
-| Technician | `techa@solartrack.test`, `techb@solartrack.test` |
+| Technician | `techa@solartrack.test`, `techb@solartrack.test`, `techc@solartrack.test`, `techd@solartrack.test` |
 
 ### 6. Automated tests
 
@@ -108,6 +108,17 @@ Manual test steps are in [docs/manual-tests.md](docs/manual-tests.md).
   the restriction.
 - A site that has job history cannot be reassigned to another customer. The backend returns:
   "This site has job history, so it cannot move to another customer".
+- `GET /api/jobs/{id}` is also available to the owning technician (screen F3), and
+  `GET /api/jobs/mine` includes a started job dated earlier when it has not finished,
+  so the technician can still complete or fail it from the phone.
+- `DELETE /api/jobs/{id}` carries the version in the query string (`?version=3`),
+  because a DELETE request has no body.
+- Removing a job writes a status-history row with unchanged statuses and the change note
+  "Job removed before it was started".
+- The API error shape has one optional `details` member in addition to the specification's
+  core status, code, message, field errors and correlation id fields.
+- `duty_sessions.open_user_id` is a database helper column used to enforce at most one open
+  duty session per technician. It is not a field in the specification entity.
 
 ## Team workflow
 

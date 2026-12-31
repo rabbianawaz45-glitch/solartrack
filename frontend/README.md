@@ -10,7 +10,7 @@ Requirements:
 
 ```powershell
 cd frontend
-npm install
+npm ci
 npm start
 ```
 
