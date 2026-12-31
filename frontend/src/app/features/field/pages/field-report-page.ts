@@ -78,7 +78,7 @@ import { pakistanToday } from '../../../shared/utils/pakistan-date';
           }
           @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
           <button mat-flat-button color="primary" type="submit" [disabled]="saving() || queued()">
-            {{ saving() ? 'Saving…' : queued() ? 'Report queued' : outcome() === 'failed' ? 'Save failure report' : 'Submit report & complete' }}
+            {{ saving() ? 'Saving…' : queued() ? 'Report queued' : outcome() === 'failed' ? 'Save failure report & fail job' : 'Submit report & complete' }}
           </button>
         </form>
       }
@@ -216,7 +216,14 @@ export class FieldReportPage implements OnInit {
           { jobId: this.jobId, path: `jobs/${this.jobId}/complete`, body: {} }
         ]);
       } else {
-        await this.autoSync.submit(reportRequest);
+        await this.autoSync.submitSequence([
+          reportRequest,
+          {
+            jobId: this.jobId,
+            path: `jobs/${this.jobId}/fail`,
+            body: { reason: this.form.controls.notes.value }
+          }
+        ]);
       }
       this.saving.set(false);
       this.queued.set(true);

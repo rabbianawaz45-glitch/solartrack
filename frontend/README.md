@@ -4,7 +4,7 @@
 
 Requirements:
 
-- Node.js 24.15 or a compatible supported Node.js version
+- Node.js 20.19 or later, or 22.12 or later
 - npm
 - Angular CLI 20
 

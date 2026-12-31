@@ -82,7 +82,7 @@ describe('FieldReportPage', () => {
     );
   });
 
-  it('allows a failure report with notes alone and does not queue completion', async () => {
+  it('queues a failure report before the fail action and uses notes as the reason', async () => {
     outcome = 'failed';
     const fixture = TestBed.createComponent(FieldReportPage);
     fixture.detectChanges();
@@ -91,11 +91,17 @@ describe('FieldReportPage', () => {
 
     await fixture.componentInstance.submit();
 
-    expect(sync.submit).toHaveBeenCalledOnceWith(jasmine.objectContaining({
-      path: 'jobs/12/report',
-      body: jasmine.objectContaining({ outcome: 'failed' })
-    }));
-    expect(sync.submitSequence).not.toHaveBeenCalled();
+    expect(sync.submitSequence).toHaveBeenCalledOnceWith([
+      jasmine.objectContaining({
+        path: 'jobs/12/report',
+        body: jasmine.objectContaining({ outcome: 'failed' })
+      }),
+      jasmine.objectContaining({
+        path: 'jobs/12/fail',
+        body: { reason: 'Customer was not home.' }
+      })
+    ]);
+    expect(sync.submit).not.toHaveBeenCalled();
     expect(cache.put).not.toHaveBeenCalled();
   });
 });
