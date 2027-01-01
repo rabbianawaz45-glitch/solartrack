@@ -3,9 +3,12 @@ import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
 import { AppShell } from './shared/shell/app-shell';
 
+import { guestGuard } from './core/guards/guest.guard';
+
 export const routes: Routes = [
   {
     path: 'login',
+    canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/pages/login/login').then((m) => m.Login)
   },
   {

@@ -133,12 +133,32 @@ export class TodayJobsPage implements OnInit, OnDestroy {
     });
     this.dutyApi.current().subscribe({
       next: (duty) => {
-        this.duty.set(duty);
-        if (duty.isOnDuty) this.location.start();
-        else this.location.stop();
+        this.applyDuty(duty);
+        this.saveDuty(duty);
       },
-      error: (error: HttpErrorResponse) => this.error.set(this.message(error, 'Could not load duty status.'))
+      error: (error: HttpErrorResponse) => void this.loadSavedDuty(error)
     });
+  }
+
+  private applyDuty(duty: DutyState): void {
+    this.duty.set(duty);
+    if (duty.isOnDuty) this.location.start();
+    else this.location.stop();
+  }
+
+  private saveDuty(duty: DutyState): void {
+    const user = this.auth.user();
+    // Saving only helps offline reopening, so a storage failure is ignored.
+    if (user) void this.cache.put(`field:${user.id}:duty`, duty).catch(() => {});
+  }
+
+  /** Offline, the app must remember that the technician had already gone on duty. */
+  private async loadSavedDuty(error: HttpErrorResponse): Promise<void> {
+    const user = this.auth.user();
+    const saved = user ? await this.cache.get<DutyState>(`field:${user.id}:duty`).catch(() => null) : null;
+    const expired = saved?.expiresAt ? Date.parse(saved.expiresAt) <= Date.now() : false;
+    if (saved && !expired) this.applyDuty(saved);
+    else this.error.set(this.message(error, 'Could not load duty status.'));
   }
 
   startDuty(): void {
@@ -146,6 +166,7 @@ export class TodayJobsPage implements OnInit, OnDestroy {
     this.dutyApi.start().subscribe({
       next: (state) => {
         this.duty.set(state);
+        this.saveDuty(state);
         this.location.start();
         this.dutyBusy.set(false);
         this.snackBar.open('You are on duty. Location sharing is active.', 'Close', { duration: 4000 });
@@ -160,7 +181,9 @@ export class TodayJobsPage implements OnInit, OnDestroy {
   endDuty(): void {
     if (!window.confirm('End duty? Location sharing will stop immediately.')) return;
     this.location.stop();
-    this.duty.set({ isOnDuty: false, sessionId: null, startedAt: null, expiresAt: null, openJobsToday: 0 });
+    const offDuty = { isOnDuty: false, sessionId: null, startedAt: null, expiresAt: null, openJobsToday: 0 };
+    this.duty.set(offDuty);
+    this.saveDuty(offDuty);
     void this.autoSync.submit({
       jobId: null,
       path: 'duty/end',

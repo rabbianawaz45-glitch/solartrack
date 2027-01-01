@@ -44,7 +44,7 @@ import { cacheJobStatus } from '../services/field-job-cache';
           <p class="description">{{ current.description }}</p>
           @if (current.status === 'assigned') {
             <button mat-flat-button color="primary" type="button" [disabled]="saving()" (click)="start()">
-              {{ saving() ? 'Saving…' : 'Start job' }}
+              {{ saving() ? 'Saving… please wait' : 'Start job' }}
             </button>
           }
           @if (current.status === 'started') {
@@ -128,11 +128,14 @@ export class FieldJobPage implements OnInit {
   }
 
   async start(): Promise<void> {
+    if (this.saving()) return;
     if (!window.confirm('Start this job?')) return;
     if (!this.location.isOnDuty()) {
       this.actionError.set('Go on duty before starting a job.');
       return;
     }
+    // Reading GPS can take 10 seconds, so the button locks before it, not after.
+    this.saving.set(true);
     const clientActionAt = new Date().toISOString();
     const position = await this.location.capture();
     const body: Record<string, string | number> = { clientActionAt };
