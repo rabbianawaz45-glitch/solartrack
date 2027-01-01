@@ -1,4 +1,5 @@
 # Documentation
 
 - `spec/` - the final SolarTrack Specification Document (PDF).
-- `diagrams/` - architecture, ER, job state diagram and wireframes (source and images).
+- `manual-tests.md` - browser, field, offline, and retention test procedures.
+- `field-parts.md` - usage guide for reusable field-screen components and offline actions.

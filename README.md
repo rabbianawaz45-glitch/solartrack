@@ -18,17 +18,18 @@ The office sees the day plan, a live map and a dashboard.
 ## Technology
 
 - **Frontend:** Angular, Angular Material, Leaflet (OpenStreetMap), signature_pad, Angular service worker (PWA)
-- **Backend:** .NET Core Web API (C#), Dapper, FluentValidation, JWT, Swagger
-- **Database:** MySQL 8
+- **Backend:** .NET 8 Web API (C#), Dapper, FluentValidation, JWT, Swagger
+- **Database:** MySQL 8.0.16 or newer
 
 ## Repository layout
 
-```
+```text
 solartrack/
-  backend/    .NET Web API (controllers, services, repositories)
+  backend/    .NET 8 Web API and tests
   frontend/   Angular app (office web app and phone field app)
-  database/   schema.sql and seed.sql
-  docs/       specification, diagrams
+  database/   schema, seed data, benchmarks, and manual-test scripts
+  docs/       specification, manual tests, and field-component guide
+  CONTRIBUTIONS.md
 ```
 
 The full design is in `docs/spec/` (SolarTrack Specification Document).
@@ -40,8 +41,8 @@ Commands are for Windows PowerShell, run from the repository root unless stated.
 ### 1. Requirements
 
 - .NET 8 SDK (a newer SDK also works if the .NET 8 runtimes are installed)
-- Node.js 20.19 or later, or 22.12 or later
-- MySQL 8
+- Node.js `^20.19.0`, `^22.12.0`, or `>=24.0.0` (Angular CLI 20 supported versions)
+- MySQL 8.0.16 or newer
 - Git, and Chrome for the frontend tests
 
 ### 2. Database
@@ -87,7 +88,7 @@ The password is the `Seed:DemoPassword` value in your settings file (`Solar@2026
 |---|---|
 | Administrator | `admin@solartrack.test` |
 | Planner | `planner@solartrack.test` |
-| Technician | `techa@solartrack.test`, `techb@solartrack.test` |
+| Technician | `techa@solartrack.test`, `techb@solartrack.test`, `techc@solartrack.test`, `techd@solartrack.test` |
 
 ### 6. Automated tests
 
@@ -108,10 +109,17 @@ Manual test steps are in [docs/manual-tests.md](docs/manual-tests.md).
   the restriction.
 - A site that has job history cannot be reassigned to another customer. The backend returns:
   "This site has job history, so it cannot move to another customer".
+- A technician can read their own job, and the technician job list includes an earlier-dated job
+  that was started but not finished, so it can still be completed or failed.
+- Job deletion requires the current version in the query string (`?version=3`). Removing a job
+  writes a history row with unchanged statuses and the note "Job removed before it was started".
+- API errors include an optional `details` field for useful context, such as a conflicting job.
+- `duty_sessions.open_user_id` is a generated database helper column enforcing one open duty
+  session per technician; it is not part of the specification's entity model.
 
-## Team workflow
+## Team contributions
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for each team member's work.
 
 ## Speed test (specification section 9)
 
@@ -132,6 +140,7 @@ To repeat it:
 3. Run `powershell -ExecutionPolicy Bypass -File database/benchmark/measure.ps1`.
 4. Set the database name back to `solartrack`.
 
-## Manual test: 12-month cleanup
+## Manual tests
 
-Use a local development database only. Run `database/manual-tests/cleanup-setup.sql`, restart the API, then run `database/manual-tests/cleanup-check.sql`. The expected result is written at the top of the check script.
+See [docs/manual-tests.md](docs/manual-tests.md) for browser, field, offline, and retention
+checks. Cleanup test scripts must only be run against a local development database.

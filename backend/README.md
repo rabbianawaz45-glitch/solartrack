@@ -1,4 +1,4 @@
-# Backend (.NET Core Web API)
+# Backend (.NET 8 Web API)
 
 Layers (each depends only on the one below, through interfaces):
 
@@ -20,7 +20,7 @@ Project folders: `backend/SolarTrack.Api/` (the API) and `backend/SolarTrack.Tes
 3. Run: `dotnet run` (from `backend/SolarTrack.Api/`). Swagger opens at http://localhost:5080/swagger
 4. Tests: `dotnet test` (from `backend/`).
 
-NuGet packages used (see `SolarTrack.Api/SolarTrack.Api.csproj.example`): Dapper, MySqlConnector,
+NuGet packages used (see `SolarTrack.Api/SolarTrack.Api.csproj`): Dapper, MySqlConnector,
 FluentValidation.DependencyInjectionExtensions, Isopoh.Cryptography.Argon2,
 Microsoft.AspNetCore.Authentication.JwtBearer, Swashbuckle.AspNetCore, SixLabors.ImageSharp.
 
@@ -37,7 +37,7 @@ On start-up in development, the demo users from `seed.sql` get the password `Sol
 | --- | --- |
 | Administrator | admin@solartrack.test |
 | Planner | planner@solartrack.test |
-| Field staff | techa@solartrack.test, techb@, techc@, techd@ (same domain) |
+| Field staff | techa@solartrack.test, techb@solartrack.test, techc@solartrack.test, techd@solartrack.test |
 
 ## Endpoints
 
@@ -101,11 +101,6 @@ Every error looks like this, so Angular can show it on the right field:
 | No pings off duty, `NO_JOB_TODAY`, 12-hour limit | `Services/DutyService.cs`, `LocationService.cs`, `MaintenanceService.cs` |
 | 30-day ping cleanup, 12-month session cleanup, former users | `Services/MaintenanceService.cs` |
 
-## Changes from the specification (copy into the main README)
+## Changes from the specification
 
-- `GET /api/jobs/{id}` is also available to the owning technician (screen F3), and `GET /api/jobs/mine` also lists a job the
-  technician started on an earlier day and never finished, so it can still be completed or failed from the phone.
-- `DELETE /api/jobs/{id}` carries the version in the query string (`?version=3`), because a DELETE has no body.
-- Removing a job also writes a history row (statuses equal, note "Job removed before it was started").
-- The error shape has one extra optional member, `details`.
-- `duty_sessions.open_user_id` (a helper column in `schema.sql`) is not an entity field in the specification.
+See the [project-wide summary](../README.md#changes-from-the-specification).

@@ -4,13 +4,13 @@
 
 Requirements:
 
-- Node.js 24.15 or a compatible supported Node.js version
+- Node.js `^20.19.0`, `^22.12.0`, or `>=24.0.0`
 - npm
-- Angular CLI 20
+- Angular CLI 20 (installed from the project dependencies)
 
 ```powershell
 cd frontend
-npm install
+npm ci
 npm start
 ```
 
