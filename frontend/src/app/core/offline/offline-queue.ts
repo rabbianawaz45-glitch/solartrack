@@ -33,6 +33,10 @@ export class OfflineQueue {
   readonly items = signal<QueueItem[]>([]);
 
   async add(request: QueueRequest): Promise<void> {
+    // A job step is sent once. A second copy would be rejected and block the steps behind it.
+    if (request.jobId !== null && (await this.all(request.ownerId)).some(
+      (item) => item.status === 'pending' && item.path === request.path)) return;
+
     // The id is stored with the item, so every retry sends the same one. Ending duty needs none.
     const body = request.path === 'duty/end' ? request.body : {
       // The phone's time of the tap, so work synced later keeps its real time (spec 9).
